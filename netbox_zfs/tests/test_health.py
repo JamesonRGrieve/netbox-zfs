@@ -2,6 +2,7 @@
 """Observed ZFS health: models, history, the OpenObserve sync, API and views, against a real DB (no
 mocks). The end-to-end case talks to a real OpenObserve: set NETBOX_ZFS_TEST_OPENOBSERVE_URL,
 _USERNAME and _PASSWORD to a throwaway instance (the suite ingests its own series there)."""
+
 import json
 import os
 import time
@@ -20,7 +21,12 @@ from netbox_zfs import sync
 from netbox_zfs.jobs import ZFSHealthSyncJob
 from netbox_zfs.tests.test_api import _CRUD
 from netbox_zfs.models import (
-    ZFSPool, ZFSPoolHealth, ZFSPoolHealthReading, ZFSVdev, ZFSVdevMember, ZFSVdevMemberHealth,
+    ZFSPool,
+    ZFSPoolHealth,
+    ZFSPoolHealthReading,
+    ZFSVdev,
+    ZFSVdevMember,
+    ZFSVdevMemberHealth,
     ZFSVdevMemberHealthReading,
 )
 
@@ -40,7 +46,9 @@ def topology(serials=("SER-1", "SER-2"), guid=GUID, name="pool_3tb"):
         disk = Disk.objects.create(
             asset=Asset.objects.create(inventoryitem_type=iit, serial=serial, status="used"), total_sectors=10_000_000
         )
-        part = Partition.objects.create(disk=disk, number=1, start_sector=2048, end_sector=9_000_000, usage="zfs_member")
+        part = Partition.objects.create(
+            disk=disk, number=1, start_sector=2048, end_sector=9_000_000, usage="zfs_member"
+        )
         members.append(ZFSVdevMember.objects.create(vdev=vdev, partition=part))
     return pool, members
 
@@ -56,7 +64,8 @@ def results(captured_at, guid=GUID, pool=None, members=None):
         "zfs_pool_metric": [sample("zfs_pool_metric", v, pool_guid=guid, pool="p", field=f) for f, v in pool.items()],
         "zfs_member_metric": [
             sample("zfs_member_metric", v, pool_guid=guid, serial=s, partition=str(n), field=f)
-            for (s, n), fields in members.items() for f, v in fields.items()
+            for (s, n), fields in members.items()
+            for f, v in fields.items()
         ],
         "zfs_captured_at_seconds": [sample("zfs_captured_at_seconds", int(captured_at.timestamp()), pool_guid=guid)],
     }
@@ -89,13 +98,33 @@ class HistoryTest(TestCase):
 
 class ParseTest(TestCase):
     def test_codes_times_and_members(self):
-        pools = sync.parse(results(
-            T1, pool={"health": 1, "capacity_percent": 93, "scrub_state": 2, "scrub_end_seconds": int(T1.timestamp()), "data_errors": 0},
-            members={("SER-1", 1): {"state": 0, "checksum_errors": 7}, ("SER  2 ", 1): {"state": 7}},
-        ))
+        pools = sync.parse(
+            results(
+                T1,
+                pool={
+                    "health": 1,
+                    "capacity_percent": 93,
+                    "scrub_state": 2,
+                    "scrub_end_seconds": int(T1.timestamp()),
+                    "data_errors": 0,
+                },
+                members={("SER-1", 1): {"state": 0, "checksum_errors": 7}, ("SER  2 ", 1): {"state": 7}},
+            )
+        )
         p = pools[GUID]
-        self.assertEqual(p.values, {"health": "DEGRADED", "capacity_percent": 93, "scrub_state": "FINISHED", "scrub_end": T1, "data_errors": 0})
-        self.assertEqual(p.members, {("SER-1", 1): {"state": "ONLINE", "checksum_errors": 7}, ("SER 2", 1): {"state": "AVAIL"}})
+        self.assertEqual(
+            p.values,
+            {
+                "health": "DEGRADED",
+                "capacity_percent": 93,
+                "scrub_state": "FINISHED",
+                "scrub_end": T1,
+                "data_errors": 0,
+            },
+        )
+        self.assertEqual(
+            p.members, {("SER-1", 1): {"state": "ONLINE", "checksum_errors": 7}, ("SER 2", 1): {"state": "AVAIL"}}
+        )
 
     def test_unknown_code_never_scrubbed_and_undated(self):
         r = results(T1, pool={"health": -1, "scrub_end_seconds": 0, "bogus": 5})
@@ -108,24 +137,38 @@ class ParseTest(TestCase):
 class ApplyTest(TestCase):
     def test_writes_pool_and_members_and_reports_gaps(self):
         pool, (m1, m2) = topology()
-        r = sync.apply(sync.parse(merged(
-            results(T1, pool={"health": 0, "capacity_percent": 93}, members={
-                ("SER-1", 1): {"state": 0, "read_errors": 0, "checksum_errors": 2},
-                ("SER-2", 1): {"state": 0},
-                ("SER-2", 2): {"state": 7},          # a spare partition NetBox doesn't model
-                ("NO-ASSET", 1): {"state": 0},
-            }),
-            results(T1, guid="999"),                # a pool NetBox doesn't have
-        )))
+        r = sync.apply(
+            sync.parse(
+                merged(
+                    results(
+                        T1,
+                        pool={"health": 0, "capacity_percent": 93},
+                        members={
+                            ("SER-1", 1): {"state": 0, "read_errors": 0, "checksum_errors": 2},
+                            ("SER-2", 1): {"state": 0},
+                            ("SER-2", 2): {"state": 7},  # a spare partition NetBox doesn't model
+                            ("NO-ASSET", 1): {"state": 0},
+                        },
+                    ),
+                    results(T1, guid="999"),  # a pool NetBox doesn't have
+                )
+            )
+        )
         self.assertEqual((r.pools_written, r.pools_unmatched, r.members_written), (["pool_3tb"], ["999"], 2))
         self.assertEqual(sorted(r.members_unmatched), [(GUID, "NO-ASSET", 1), (GUID, "SER-2", 2)])
         self.assertEqual(ZFSPoolHealth.objects.get(pool=pool).capacity_percent, 93)
         self.assertEqual(ZFSVdevMemberHealth.objects.get(member=m1).checksum_errors, 2)
         r = sync.apply(sync.parse(results(T1, pool={"capacity_percent": 99})))
         self.assertEqual(r.pools_unchanged, ["pool_3tb"])
-        r = sync.apply(sync.parse(results(T2, pool={"capacity_percent": 94}, members={("SER-1", 1): {"checksum_errors": 5}})))
-        self.assertEqual(list(ZFSPoolHealth.objects.get(pool=pool).readings.values_list("capacity_percent", flat=True)), [94, 93])
-        self.assertEqual(list(ZFSVdevMemberHealth.objects.get(member=m1).readings.values_list("checksum_errors", flat=True)), [5, 2])
+        r = sync.apply(
+            sync.parse(results(T2, pool={"capacity_percent": 94}, members={("SER-1", 1): {"checksum_errors": 5}}))
+        )
+        self.assertEqual(
+            list(ZFSPoolHealth.objects.get(pool=pool).readings.values_list("capacity_percent", flat=True)), [94, 93]
+        )
+        self.assertEqual(
+            list(ZFSVdevMemberHealth.objects.get(member=m1).readings.values_list("checksum_errors", flat=True)), [5, 2]
+        )
 
     def test_ambiguous_member(self):
         pool, (m1, _) = topology()
@@ -146,7 +189,9 @@ def merged(*parts):
 class ConfigTest(TestCase):
     def test_env(self):
         self.assertIsNone(sync.OpenObserveConfig.from_env({}))
-        env = {f"NETBOX_ZFS_OPENOBSERVE_{k}": v for k, v in (("URL", "http://o2"), ("USERNAME", "u"), ("PASSWORD", "p"))}
+        env = {
+            f"NETBOX_ZFS_OPENOBSERVE_{k}": v for k, v in (("URL", "http://o2"), ("USERNAME", "u"), ("PASSWORD", "p"))
+        }
         self.assertEqual(sync.OpenObserveConfig.from_env(env), sync.OpenObserveConfig("http://o2", "default", "u", "p"))
 
 
@@ -158,13 +203,21 @@ class PoolHealthReadingAPITest(*_CRUD):
     @classmethod
     def setUpTestData(cls):
         pool, _ = topology()
-        ZFSPoolHealthReading.objects.bulk_create([
-            ZFSPoolHealthReading(pool=pool, captured_at=datetime(2026, m, 1, tzinfo=timezone.utc), health="ONLINE") for m in (1, 2, 3)
-        ])
+        ZFSPoolHealthReading.objects.bulk_create(
+            [
+                ZFSPoolHealthReading(pool=pool, captured_at=datetime(2026, m, 1, tzinfo=timezone.utc), health="ONLINE")
+                for m in (1, 2, 3)
+            ]
+        )
         cls.create_data = [
             {"pool": pool.pk, "captured_at": T1, "health": "ONLINE", "capacity_percent": 93},
             {"pool": pool.pk, "captured_at": T2, "health": "DEGRADED", "data_errors": 1},
-            {"pool": pool.pk, "captured_at": datetime(2026, 12, 1, tzinfo=timezone.utc), "scrub_state": "FINISHED", "scrub_end": T1},
+            {
+                "pool": pool.pk,
+                "captured_at": datetime(2026, 12, 1, tzinfo=timezone.utc),
+                "scrub_state": "FINISHED",
+                "scrub_end": T1,
+            },
         ]
 
 
@@ -220,7 +273,9 @@ class MemberHealthReadingViewTest(ViewTestCases.GetObjectViewTestCase, ViewTestC
     def setUpTestData(cls):
         _, (m, _) = topology()
         for day in (1, 2, 3):
-            ZFSVdevMemberHealthReading.objects.create(member=m, captured_at=datetime(2026, 11, day, tzinfo=timezone.utc), state="ONLINE")
+            ZFSVdevMemberHealthReading.objects.create(
+                member=m, captured_at=datetime(2026, 11, day, tzinfo=timezone.utc), state="ONLINE"
+            )
 
 
 ENV = {k: os.environ.get(f"NETBOX_ZFS_TEST_OPENOBSERVE_{k}", "") for k in ("URL", "USERNAME", "PASSWORD")}
@@ -238,14 +293,30 @@ class OpenObserveEndToEndTest(TestCase):
         rows = [
             {**base, "__name__": "zfs_pool_metric", "pool": "e2e", "field": "health", "value": 1},
             {**base, "__name__": "zfs_pool_metric", "pool": "e2e", "field": "data_errors", "value": 4},
-            {**base, "__name__": "zfs_member_metric", "serial": "E2E-1", "partition": "1", "field": "checksum_errors", "value": 9},
-            {**base, "__name__": "zfs_member_metric", "serial": "E2E-1", "partition": "1", "field": "state", "value": 2},
+            {
+                **base,
+                "__name__": "zfs_member_metric",
+                "serial": "E2E-1",
+                "partition": "1",
+                "field": "checksum_errors",
+                "value": 9,
+            },
+            {
+                **base,
+                "__name__": "zfs_member_metric",
+                "serial": "E2E-1",
+                "partition": "1",
+                "field": "state",
+                "value": 2,
+            },
             {**base, "__name__": "zfs_captured_at_seconds", "pool": "e2e", "value": int(T1.timestamp())},
         ]
         token = b64encode(f"{ENV['USERNAME']}:{ENV['PASSWORD']}".encode()).decode()
         req = Request(
-            f"{ENV['URL'].rstrip('/')}/api/default/ingest/metrics/_json", data=json.dumps(rows).encode(),
-            headers={"Authorization": f"Basic {token}", "Content-Type": "application/json"}, method="POST",
+            f"{ENV['URL'].rstrip('/')}/api/default/ingest/metrics/_json",
+            data=json.dumps(rows).encode(),
+            headers={"Authorization": f"Basic {token}", "Content-Type": "application/json"},
+            method="POST",
         )
         with urlopen(req, timeout=30) as resp:
             assert resp.status == 200, resp.status

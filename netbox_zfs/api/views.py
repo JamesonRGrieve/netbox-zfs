@@ -2,13 +2,25 @@
 from netbox.api.viewsets import NetBoxModelViewSet
 from .. import filtersets
 from ..models import (
-    ZFSDataset, ZFSPool, ZFSPoolHealth, ZFSPoolHealthReading, ZFSVdev, ZFSVdevMember,
-    ZFSVdevMemberHealth, ZFSVdevMemberHealthReading, ZFSVolume,
+    ZFSDataset,
+    ZFSPool,
+    ZFSPoolHealth,
+    ZFSPoolHealthReading,
+    ZFSVdev,
+    ZFSVdevMember,
+    ZFSVdevMemberHealth,
+    ZFSVdevMemberHealthReading,
+    ZFSVolume,
 )
 from .serializers import (
-    ZFSPoolHealthReadingSerializer, ZFSPoolHealthSerializer, ZFSVdevMemberHealthReadingSerializer,
+    ZFSPoolHealthReadingSerializer,
+    ZFSPoolHealthSerializer,
+    ZFSVdevMemberHealthReadingSerializer,
     ZFSVdevMemberHealthSerializer,
-    ZFSDatasetSerializer, ZFSPoolSerializer, ZFSVdevMemberSerializer, ZFSVdevSerializer,
+    ZFSDatasetSerializer,
+    ZFSPoolSerializer,
+    ZFSVdevMemberSerializer,
+    ZFSVdevSerializer,
     ZFSVolumeSerializer,
 )
 
@@ -26,9 +38,7 @@ class ZFSVdevViewSet(NetBoxModelViewSet):
 
 
 class ZFSVdevMemberViewSet(NetBoxModelViewSet):
-    queryset = ZFSVdevMember.objects.prefetch_related(
-        "vdev", "vdev__pool", "partition", "partition__disk", "tags"
-    )
+    queryset = ZFSVdevMember.objects.prefetch_related("vdev", "vdev__pool", "partition", "partition__disk", "tags")
     serializer_class = ZFSVdevMemberSerializer
     filterset_class = filtersets.ZFSVdevMemberFilterSet
 

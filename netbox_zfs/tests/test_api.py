@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """REST API CRUD tests against a real DB + real API client (no mocks). Members exercise the
 cross-plugin FK to netbox_fs.Partition."""
+
 from dcim.models import Manufacturer
 from netbox_fs.models import Disk, Partition
 from netbox_inventory.models import Asset, InventoryItemType
@@ -48,11 +49,13 @@ class ZFSVdevAPITest(*_CRUD):
     @classmethod
     def setUpTestData(cls):
         pool = ZFSPool.objects.create(name="tank")
-        ZFSVdev.objects.bulk_create([
-            ZFSVdev(pool=pool, vdev_class="data", index=0, redundancy="raidz2"),
-            ZFSVdev(pool=pool, vdev_class="data", index=1, redundancy="raidz2"),
-            ZFSVdev(pool=pool, vdev_class="data", index=2, redundancy="raidz2"),
-        ])
+        ZFSVdev.objects.bulk_create(
+            [
+                ZFSVdev(pool=pool, vdev_class="data", index=0, redundancy="raidz2"),
+                ZFSVdev(pool=pool, vdev_class="data", index=1, redundancy="raidz2"),
+                ZFSVdev(pool=pool, vdev_class="data", index=2, redundancy="raidz2"),
+            ]
+        )
         cls.create_data = [
             {"pool": pool.pk, "vdev_class": "log", "redundancy": "mirror", "index": 0},
             {"pool": pool.pk, "vdev_class": "cache", "redundancy": "stripe", "index": 0},
@@ -73,18 +76,23 @@ class ZFSVdevMemberAPITest(*_CRUD):
         disk = Disk.objects.create(asset=asset, total_sectors=10_000_000)
         parts = [
             Partition.objects.create(
-                disk=disk, number=i + 1, start_sector=2048 + i * 100_000,
-                end_sector=2048 + i * 100_000 + 50_000, usage="zfs_member",
+                disk=disk,
+                number=i + 1,
+                start_sector=2048 + i * 100_000,
+                end_sector=2048 + i * 100_000 + 50_000,
+                usage="zfs_member",
             )
             for i in range(6)
         ]
         pool = ZFSPool.objects.create(name="tank")
         vdev = ZFSVdev.objects.create(pool=pool, vdev_class="data", index=0, redundancy="raidz2")
-        ZFSVdevMember.objects.bulk_create([
-            ZFSVdevMember(vdev=vdev, partition=parts[0]),
-            ZFSVdevMember(vdev=vdev, partition=parts[1]),
-            ZFSVdevMember(vdev=vdev, partition=parts[2]),
-        ])
+        ZFSVdevMember.objects.bulk_create(
+            [
+                ZFSVdevMember(vdev=vdev, partition=parts[0]),
+                ZFSVdevMember(vdev=vdev, partition=parts[1]),
+                ZFSVdevMember(vdev=vdev, partition=parts[2]),
+            ]
+        )
         cls.create_data = [
             {"vdev": vdev.pk, "partition": parts[3].pk},
             {"vdev": vdev.pk, "partition": parts[4].pk, "whole_disk": True},
@@ -100,18 +108,27 @@ class ZFSDatasetAPITest(*_CRUD):
     @classmethod
     def setUpTestData(cls):
         pool = ZFSPool.objects.create(name="tank")
-        ZFSDataset.objects.bulk_create([
-            ZFSDataset(pool=pool, name="tank/a"),
-            ZFSDataset(pool=pool, name="tank/b"),
-            ZFSDataset(pool=pool, name="tank/c"),
-        ])
+        ZFSDataset.objects.bulk_create(
+            [
+                ZFSDataset(pool=pool, name="tank/a"),
+                ZFSDataset(pool=pool, name="tank/b"),
+                ZFSDataset(pool=pool, name="tank/c"),
+            ]
+        )
         cls.create_data = [
             {"pool": pool.pk, "name": "tank/d"},
             {"pool": pool.pk, "name": "tank/e", "compression": "zstd", "recordsize": "16K"},
             {
-                "pool": pool.pk, "name": "tank/f", "mountpoint": "/tank/f", "checksum": "blake3",
-                "copies": 2, "sync": "disabled", "xattr": "sa", "acltype": "posix",
-                "sharenfs": "rw=192.168.5.130/31", "special_small_blocks": "32K",
+                "pool": pool.pk,
+                "name": "tank/f",
+                "mountpoint": "/tank/f",
+                "checksum": "blake3",
+                "copies": 2,
+                "sync": "disabled",
+                "xattr": "sa",
+                "acltype": "posix",
+                "sharenfs": "rw=192.168.5.130/31",
+                "special_small_blocks": "32K",
                 "pbkdf2iters": 350000,
             },
         ]
@@ -125,17 +142,26 @@ class ZFSVolumeAPITest(*_CRUD):
     @classmethod
     def setUpTestData(cls):
         pool = ZFSPool.objects.create(name="tank")
-        ZFSVolume.objects.bulk_create([
-            ZFSVolume(pool=pool, name="tank/v1", volsize="10G"),
-            ZFSVolume(pool=pool, name="tank/v2", volsize="20G"),
-            ZFSVolume(pool=pool, name="tank/v3", volsize="30G"),
-        ])
+        ZFSVolume.objects.bulk_create(
+            [
+                ZFSVolume(pool=pool, name="tank/v1", volsize="10G"),
+                ZFSVolume(pool=pool, name="tank/v2", volsize="20G"),
+                ZFSVolume(pool=pool, name="tank/v3", volsize="30G"),
+            ]
+        )
         cls.create_data = [
             {"pool": pool.pk, "name": "tank/v4", "volsize": "5G"},
             {"pool": pool.pk, "name": "tank/v5", "volsize": "6G", "volblocksize": "16K"},
             {
-                "pool": pool.pk, "name": "tank/v6", "volsize": "7G", "compression": "lz4",
-                "volmode": "dev", "snapdev": "visible", "checksum": "sha256", "copies": 3,
-                "sync": "always", "refreservation": "7G",
+                "pool": pool.pk,
+                "name": "tank/v6",
+                "volsize": "7G",
+                "compression": "lz4",
+                "volmode": "dev",
+                "snapdev": "visible",
+                "checksum": "sha256",
+                "copies": 3,
+                "sync": "always",
+                "refreservation": "7G",
             },
         ]

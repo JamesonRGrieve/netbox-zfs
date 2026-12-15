@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Choice sets for the ZFS model. Values match `zpool`/`zfs` property tokens verbatim."""
+
 from utilities.choices import ChoiceSet
 
 
@@ -134,9 +135,16 @@ class ZFSKeyformatChoices(ChoiceSet):
 
 class ZFSChecksumChoices(ChoiceSet):
     CHOICES = [
-        ("on", "on"), ("off", "off"), ("fletcher2", "fletcher2"), ("fletcher4", "fletcher4"),
-        ("sha256", "sha256"), ("noparity", "noparity"), ("sha512", "sha512"), ("skein", "skein"),
-        ("edonr", "edonr"), ("blake3", "blake3"),
+        ("on", "on"),
+        ("off", "off"),
+        ("fletcher2", "fletcher2"),
+        ("fletcher4", "fletcher4"),
+        ("sha256", "sha256"),
+        ("noparity", "noparity"),
+        ("sha512", "sha512"),
+        ("skein", "skein"),
+        ("edonr", "edonr"),
+        ("blake3", "blake3"),
     ]
 
 
@@ -152,14 +160,19 @@ class ZFSAclTypeChoices(ChoiceSet):
 
 class ZFSAclInheritChoices(ChoiceSet):
     CHOICES = [
-        ("discard", "discard"), ("noallow", "noallow"), ("restricted", "restricted"),
-        ("passthrough", "passthrough"), ("passthrough-x", "passthrough-x"),
+        ("discard", "discard"),
+        ("noallow", "noallow"),
+        ("restricted", "restricted"),
+        ("passthrough", "passthrough"),
+        ("passthrough-x", "passthrough-x"),
     ]
 
 
 class ZFSAclModeChoices(ChoiceSet):
     CHOICES = [
-        ("discard", "discard"), ("groupmask", "groupmask"), ("passthrough", "passthrough"),
+        ("discard", "discard"),
+        ("groupmask", "groupmask"),
+        ("passthrough", "passthrough"),
         ("restricted", "restricted"),
     ]
 
@@ -190,8 +203,13 @@ class ZFSRedundantMetadataChoices(ChoiceSet):
 
 class ZFSDnodeSizeChoices(ChoiceSet):
     CHOICES = [
-        ("legacy", "legacy"), ("auto", "auto"), ("1k", "1k"), ("2k", "2k"),
-        ("4k", "4k"), ("8k", "8k"), ("16k", "16k"),
+        ("legacy", "legacy"),
+        ("auto", "auto"),
+        ("1k", "1k"),
+        ("2k", "2k"),
+        ("4k", "4k"),
+        ("8k", "8k"),
+        ("16k", "16k"),
     ]
 
 
@@ -205,15 +223,21 @@ class ZFSNormalizationChoices(ChoiceSet):
     """Create-time only; immutable afterwards."""
 
     CHOICES = [
-        ("none", "none"), ("formC", "formC"), ("formD", "formD"),
-        ("formKC", "formKC"), ("formKD", "formKD"),
+        ("none", "none"),
+        ("formC", "formC"),
+        ("formD", "formD"),
+        ("formKC", "formKC"),
+        ("formKD", "formKD"),
     ]
 
 
 class ZFSVolModeChoices(ChoiceSet):
     CHOICES = [
-        ("default", "default"), ("full", "full"), ("geom", "geom"),
-        ("dev", "dev"), ("none", "none"),
+        ("default", "default"),
+        ("full", "full"),
+        ("geom", "geom"),
+        ("dev", "dev"),
+        ("none", "none"),
     ]
 
 

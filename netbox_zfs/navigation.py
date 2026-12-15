@@ -28,9 +28,13 @@ _volumes = PluginMenuItem(
 )
 
 _pool_health = PluginMenuItem(link="plugins:netbox_zfs:zfspoolhealth_list", link_text="Pool Health")
-_pool_health_readings = PluginMenuItem(link="plugins:netbox_zfs:zfspoolhealthreading_list", link_text="Pool Health History")
+_pool_health_readings = PluginMenuItem(
+    link="plugins:netbox_zfs:zfspoolhealthreading_list", link_text="Pool Health History"
+)
 _member_health = PluginMenuItem(link="plugins:netbox_zfs:zfsvdevmemberhealth_list", link_text="Member Health")
-_member_health_readings = PluginMenuItem(link="plugins:netbox_zfs:zfsvdevmemberhealthreading_list", link_text="Member Health History")
+_member_health_readings = PluginMenuItem(
+    link="plugins:netbox_zfs:zfsvdevmemberhealthreading_list", link_text="Member Health History"
+)
 
 menu = PluginMenu(
     label="ZFS",

@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """FilterSet tests against a real DB (no mocks): explicit `<fk>_id` filters scope correctly."""
+
 from dcim.models import Manufacturer
 from django.test import TestCase
 from netbox_fs.models import Disk, Partition
@@ -7,7 +8,10 @@ from netbox_inventory.models import Asset, InventoryItemType
 from utilities.testing import create_test_device
 from netbox_zfs.choices import VdevClassChoices, VdevRedundancyChoices
 from netbox_zfs.filtersets import (
-    ZFSDatasetFilterSet, ZFSPoolFilterSet, ZFSVdevFilterSet, ZFSVdevMemberFilterSet,
+    ZFSDatasetFilterSet,
+    ZFSPoolFilterSet,
+    ZFSVdevFilterSet,
+    ZFSVdevMemberFilterSet,
     ZFSVolumeFilterSet,
 )
 from netbox_zfs.models import ZFSDataset, ZFSPool, ZFSVdev, ZFSVdevMember, ZFSVolume
@@ -42,8 +46,12 @@ class ZFSVdevFilterSetTest(TestCase):
     def setUpTestData(cls):
         cls.pool = ZFSPool.objects.create(name="tank")
         cls.pool2 = ZFSPool.objects.create(name="backup")
-        ZFSVdev.objects.create(pool=cls.pool, vdev_class=VdevClassChoices.DATA, index=0, redundancy=VdevRedundancyChoices.RAIDZ2)
-        ZFSVdev.objects.create(pool=cls.pool, vdev_class=VdevClassChoices.LOG, index=0, redundancy=VdevRedundancyChoices.MIRROR)
+        ZFSVdev.objects.create(
+            pool=cls.pool, vdev_class=VdevClassChoices.DATA, index=0, redundancy=VdevRedundancyChoices.RAIDZ2
+        )
+        ZFSVdev.objects.create(
+            pool=cls.pool, vdev_class=VdevClassChoices.LOG, index=0, redundancy=VdevRedundancyChoices.MIRROR
+        )
         ZFSVdev.objects.create(pool=cls.pool2, vdev_class=VdevClassChoices.DATA, index=0)
 
     def test_pool_id(self):
@@ -65,8 +73,13 @@ class ZFSVdevMemberFilterSetTest(TestCase):
         asset = Asset.objects.create(inventoryitem_type=iit, serial="MF", status="stored")
         disk = Disk.objects.create(asset=asset, total_sectors=10_000_000)
         cls.parts = [
-            Partition.objects.create(disk=disk, number=i + 1, start_sector=2048 + i * 100_000,
-                                     end_sector=2048 + i * 100_000 + 50_000, usage="zfs_member")
+            Partition.objects.create(
+                disk=disk,
+                number=i + 1,
+                start_sector=2048 + i * 100_000,
+                end_sector=2048 + i * 100_000 + 50_000,
+                usage="zfs_member",
+            )
             for i in range(3)
         ]
         pool = ZFSPool.objects.create(name="tank")
@@ -80,9 +93,7 @@ class ZFSVdevMemberFilterSetTest(TestCase):
         self.assertEqual(ZFSVdevMemberFilterSet({"vdev_id": [self.vdev.pk]}, self.queryset).qs.count(), 2)
 
     def test_partition_id(self):
-        self.assertEqual(
-            ZFSVdevMemberFilterSet({"partition_id": [self.parts[2].pk]}, self.queryset).qs.count(), 1
-        )
+        self.assertEqual(ZFSVdevMemberFilterSet({"partition_id": [self.parts[2].pk]}, self.queryset).qs.count(), 1)
 
 
 class ZFSDatasetFilterSetTest(TestCase):
@@ -93,7 +104,10 @@ class ZFSDatasetFilterSetTest(TestCase):
         cls.pool = ZFSPool.objects.create(name="tank")
         pool2 = ZFSPool.objects.create(name="backup")
         ZFSDataset.objects.create(
-            pool=cls.pool, name="tank/db", mountpoint="/db", checksum="blake3",
+            pool=cls.pool,
+            name="tank/db",
+            mountpoint="/db",
+            checksum="blake3",
             sharenfs="rw=192.168.5.130/31",
         )
         ZFSDataset.objects.create(pool=cls.pool, name="tank/vm")
@@ -120,9 +134,7 @@ class ZFSVolumeFilterSetTest(TestCase):
     def setUpTestData(cls):
         cls.pool = ZFSPool.objects.create(name="tank")
         pool2 = ZFSPool.objects.create(name="backup")
-        ZFSVolume.objects.create(
-            pool=cls.pool, name="tank/vm/disk0", volsize="10G", volmode="dev", checksum="sha256"
-        )
+        ZFSVolume.objects.create(pool=cls.pool, name="tank/vm/disk0", volsize="10G", volmode="dev", checksum="sha256")
         ZFSVolume.objects.create(pool=pool2, name="backup/vm/disk0", volsize="10G")
 
     def test_pool_id(self):

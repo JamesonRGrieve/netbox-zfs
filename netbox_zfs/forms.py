@@ -4,13 +4,22 @@ from django import forms
 from netbox.forms import NetBoxModelFilterSetForm, NetBoxModelForm
 from netbox_fs.models import Partition
 from utilities.forms.fields import (
-    DynamicModelChoiceField, DynamicModelMultipleChoiceField, TagFilterField,
+    DynamicModelChoiceField,
+    DynamicModelMultipleChoiceField,
+    TagFilterField,
 )
 from utilities.forms.rendering import FieldSet
 from .choices import VdevClassChoices, VdevRedundancyChoices, ZFSHealthChoices
 from .models import (
-    ZFSDataset, ZFSPool, ZFSPoolHealth, ZFSPoolHealthReading, ZFSVdev, ZFSVdevMember,
-    ZFSVdevMemberHealth, ZFSVdevMemberHealthReading, ZFSVolume,
+    ZFSDataset,
+    ZFSPool,
+    ZFSPoolHealth,
+    ZFSPoolHealthReading,
+    ZFSVdev,
+    ZFSVdevMember,
+    ZFSVdevMemberHealth,
+    ZFSVdevMemberHealthReading,
+    ZFSVolume,
 )
 
 
@@ -55,25 +64,61 @@ class ZFSDatasetForm(NetBoxModelForm):
     fieldsets = (
         FieldSet("pool", "parent", "name", name="Dataset"),
         FieldSet(
-            "recordsize", "compression", "checksum", "copies", "dedup", "sync", "logbias",
-            "redundant_metadata", "dnodesize", "primarycache", "secondarycache", "volmode",
+            "recordsize",
+            "compression",
+            "checksum",
+            "copies",
+            "dedup",
+            "sync",
+            "logbias",
+            "redundant_metadata",
+            "dnodesize",
+            "primarycache",
+            "secondarycache",
+            "volmode",
             name="Storage",
         ),
         FieldSet(
-            "atime", "relatime", "exec", "setuid", "devices", "readonly", "canmount", "mountpoint",
-            "snapdir", "overlay", "nbmand", "vscan", "zoned", name="Behaviour",
+            "atime",
+            "relatime",
+            "exec",
+            "setuid",
+            "devices",
+            "readonly",
+            "canmount",
+            "mountpoint",
+            "snapdir",
+            "overlay",
+            "nbmand",
+            "vscan",
+            "zoned",
+            name="Behaviour",
         ),
         FieldSet("xattr", "acltype", "aclinherit", "aclmode", name="ACL / xattr"),
         FieldSet(
-            "casesensitivity", "normalization", "utf8only", "version", name="Create-time (immutable)",
+            "casesensitivity",
+            "normalization",
+            "utf8only",
+            "version",
+            name="Create-time (immutable)",
         ),
         FieldSet(
-            "quota", "refquota", "reservation", "refreservation", "snapshot_limit",
-            "filesystem_limit", "special_small_blocks", name="Space",
+            "quota",
+            "refquota",
+            "reservation",
+            "refreservation",
+            "snapshot_limit",
+            "filesystem_limit",
+            "special_small_blocks",
+            name="Space",
         ),
         FieldSet("sharenfs", "sharesmb", name="Sharing"),
         FieldSet(
-            "encryption", "encryptionroot", "keyformat", "keylocation", "pbkdf2iters",
+            "encryption",
+            "encryptionroot",
+            "keyformat",
+            "keylocation",
+            "pbkdf2iters",
             name="Encryption",
         ),
         FieldSet("mlslabel", "context", "fscontext", "defcontext", "rootcontext", name="SELinux"),
@@ -83,15 +128,63 @@ class ZFSDatasetForm(NetBoxModelForm):
     class Meta:
         model = ZFSDataset
         fields = [
-            "pool", "parent", "name", "recordsize", "compression", "checksum", "copies", "dedup",
-            "sync", "logbias", "redundant_metadata", "dnodesize", "primarycache", "secondarycache",
-            "volmode", "atime", "relatime", "exec", "setuid", "devices", "readonly", "canmount",
-            "mountpoint", "snapdir", "overlay", "nbmand", "vscan", "zoned", "xattr", "acltype",
-            "aclinherit", "aclmode", "casesensitivity", "normalization", "utf8only", "version",
-            "quota", "refquota", "reservation", "refreservation", "snapshot_limit",
-            "filesystem_limit", "special_small_blocks", "sharenfs", "sharesmb", "encryption",
-            "encryptionroot", "keyformat", "keylocation", "pbkdf2iters", "mlslabel", "context",
-            "fscontext", "defcontext", "rootcontext", "advanced", "tags",
+            "pool",
+            "parent",
+            "name",
+            "recordsize",
+            "compression",
+            "checksum",
+            "copies",
+            "dedup",
+            "sync",
+            "logbias",
+            "redundant_metadata",
+            "dnodesize",
+            "primarycache",
+            "secondarycache",
+            "volmode",
+            "atime",
+            "relatime",
+            "exec",
+            "setuid",
+            "devices",
+            "readonly",
+            "canmount",
+            "mountpoint",
+            "snapdir",
+            "overlay",
+            "nbmand",
+            "vscan",
+            "zoned",
+            "xattr",
+            "acltype",
+            "aclinherit",
+            "aclmode",
+            "casesensitivity",
+            "normalization",
+            "utf8only",
+            "version",
+            "quota",
+            "refquota",
+            "reservation",
+            "refreservation",
+            "snapshot_limit",
+            "filesystem_limit",
+            "special_small_blocks",
+            "sharenfs",
+            "sharesmb",
+            "encryption",
+            "encryptionroot",
+            "keyformat",
+            "keylocation",
+            "pbkdf2iters",
+            "mlslabel",
+            "context",
+            "fscontext",
+            "defcontext",
+            "rootcontext",
+            "advanced",
+            "tags",
         ]
 
 
@@ -102,12 +195,25 @@ class ZFSVolumeForm(NetBoxModelForm):
     fieldsets = (
         FieldSet("pool", "parent", "name", "volsize", "volblocksize", "volmode", "snapdev", name="Volume"),
         FieldSet(
-            "compression", "checksum", "copies", "dedup", "sync", "logbias", "redundant_metadata",
-            "primarycache", "secondarycache", "readonly", name="Storage",
+            "compression",
+            "checksum",
+            "copies",
+            "dedup",
+            "sync",
+            "logbias",
+            "redundant_metadata",
+            "primarycache",
+            "secondarycache",
+            "readonly",
+            name="Storage",
         ),
         FieldSet("reservation", "refreservation", name="Space"),
         FieldSet(
-            "encryption", "encryptionroot", "keyformat", "keylocation", "pbkdf2iters",
+            "encryption",
+            "encryptionroot",
+            "keyformat",
+            "keylocation",
+            "pbkdf2iters",
             name="Encryption",
         ),
         FieldSet("mlslabel", "context", "fscontext", "defcontext", "rootcontext", name="SELinux"),
@@ -117,11 +223,37 @@ class ZFSVolumeForm(NetBoxModelForm):
     class Meta:
         model = ZFSVolume
         fields = [
-            "pool", "parent", "name", "volsize", "volblocksize", "volmode", "snapdev",
-            "compression", "checksum", "copies", "dedup", "sync", "logbias", "redundant_metadata",
-            "primarycache", "secondarycache", "readonly", "reservation", "refreservation",
-            "encryption", "encryptionroot", "keyformat", "keylocation", "pbkdf2iters", "mlslabel",
-            "context", "fscontext", "defcontext", "rootcontext", "advanced", "tags",
+            "pool",
+            "parent",
+            "name",
+            "volsize",
+            "volblocksize",
+            "volmode",
+            "snapdev",
+            "compression",
+            "checksum",
+            "copies",
+            "dedup",
+            "sync",
+            "logbias",
+            "redundant_metadata",
+            "primarycache",
+            "secondarycache",
+            "readonly",
+            "reservation",
+            "refreservation",
+            "encryption",
+            "encryptionroot",
+            "keyformat",
+            "keylocation",
+            "pbkdf2iters",
+            "mlslabel",
+            "context",
+            "fscontext",
+            "defcontext",
+            "rootcontext",
+            "advanced",
+            "tags",
         ]
 
 
@@ -163,11 +295,41 @@ class ZFSVolumeFilterForm(NetBoxModelFilterSetForm):
 class ZFSPoolHealthForm(NetBoxModelForm):
     pool = DynamicModelChoiceField(queryset=ZFSPool.objects.all())
 
-    fieldsets = (FieldSet("pool", "captured_at", "health", "size_bytes", "allocated_bytes", "free_bytes", "fragmentation_percent", "capacity_percent", "data_errors", "scrub_state", "scrub_end", "scrub_errors", name="Health"),)
+    fieldsets = (
+        FieldSet(
+            "pool",
+            "captured_at",
+            "health",
+            "size_bytes",
+            "allocated_bytes",
+            "free_bytes",
+            "fragmentation_percent",
+            "capacity_percent",
+            "data_errors",
+            "scrub_state",
+            "scrub_end",
+            "scrub_errors",
+            name="Health",
+        ),
+    )
 
     class Meta:
         model = ZFSPoolHealth
-        fields = ["pool", "captured_at", "health", "size_bytes", "allocated_bytes", "free_bytes", "fragmentation_percent", "capacity_percent", "data_errors", "scrub_state", "scrub_end", "scrub_errors", "tags"]
+        fields = [
+            "pool",
+            "captured_at",
+            "health",
+            "size_bytes",
+            "allocated_bytes",
+            "free_bytes",
+            "fragmentation_percent",
+            "capacity_percent",
+            "data_errors",
+            "scrub_state",
+            "scrub_end",
+            "scrub_errors",
+            "tags",
+        ]
 
 
 class ZFSPoolHealthFilterForm(NetBoxModelFilterSetForm):
@@ -180,11 +342,41 @@ class ZFSPoolHealthFilterForm(NetBoxModelFilterSetForm):
 class ZFSPoolHealthReadingForm(NetBoxModelForm):
     pool = DynamicModelChoiceField(queryset=ZFSPool.objects.all())
 
-    fieldsets = (FieldSet("pool", "captured_at", "health", "size_bytes", "allocated_bytes", "free_bytes", "fragmentation_percent", "capacity_percent", "data_errors", "scrub_state", "scrub_end", "scrub_errors", name="Health"),)
+    fieldsets = (
+        FieldSet(
+            "pool",
+            "captured_at",
+            "health",
+            "size_bytes",
+            "allocated_bytes",
+            "free_bytes",
+            "fragmentation_percent",
+            "capacity_percent",
+            "data_errors",
+            "scrub_state",
+            "scrub_end",
+            "scrub_errors",
+            name="Health",
+        ),
+    )
 
     class Meta:
         model = ZFSPoolHealthReading
-        fields = ["pool", "captured_at", "health", "size_bytes", "allocated_bytes", "free_bytes", "fragmentation_percent", "capacity_percent", "data_errors", "scrub_state", "scrub_end", "scrub_errors", "tags"]
+        fields = [
+            "pool",
+            "captured_at",
+            "health",
+            "size_bytes",
+            "allocated_bytes",
+            "free_bytes",
+            "fragmentation_percent",
+            "capacity_percent",
+            "data_errors",
+            "scrub_state",
+            "scrub_end",
+            "scrub_errors",
+            "tags",
+        ]
 
 
 class ZFSPoolHealthReadingFilterForm(NetBoxModelFilterSetForm):
@@ -197,16 +389,38 @@ class ZFSPoolHealthReadingFilterForm(NetBoxModelFilterSetForm):
 class ZFSVdevMemberHealthForm(NetBoxModelForm):
     member = DynamicModelChoiceField(queryset=ZFSVdevMember.objects.all())
 
-    fieldsets = (FieldSet("member", "captured_at", "state", "read_errors", "write_errors", "checksum_errors", "slow_ios", name="Health"),)
+    fieldsets = (
+        FieldSet(
+            "member",
+            "captured_at",
+            "state",
+            "read_errors",
+            "write_errors",
+            "checksum_errors",
+            "slow_ios",
+            name="Health",
+        ),
+    )
 
     class Meta:
         model = ZFSVdevMemberHealth
-        fields = ["member", "captured_at", "state", "read_errors", "write_errors", "checksum_errors", "slow_ios", "tags"]
+        fields = [
+            "member",
+            "captured_at",
+            "state",
+            "read_errors",
+            "write_errors",
+            "checksum_errors",
+            "slow_ios",
+            "tags",
+        ]
 
 
 class ZFSVdevMemberHealthFilterForm(NetBoxModelFilterSetForm):
     model = ZFSVdevMemberHealth
-    member_id = DynamicModelMultipleChoiceField(queryset=ZFSVdevMember.objects.all(), required=False, label="Vdev member")
+    member_id = DynamicModelMultipleChoiceField(
+        queryset=ZFSVdevMember.objects.all(), required=False, label="Vdev member"
+    )
     state = forms.MultipleChoiceField(choices=ZFSHealthChoices, required=False)
     tag = TagFilterField(ZFSVdevMemberHealth)
 
@@ -214,15 +428,37 @@ class ZFSVdevMemberHealthFilterForm(NetBoxModelFilterSetForm):
 class ZFSVdevMemberHealthReadingForm(NetBoxModelForm):
     member = DynamicModelChoiceField(queryset=ZFSVdevMember.objects.all())
 
-    fieldsets = (FieldSet("member", "captured_at", "state", "read_errors", "write_errors", "checksum_errors", "slow_ios", name="Health"),)
+    fieldsets = (
+        FieldSet(
+            "member",
+            "captured_at",
+            "state",
+            "read_errors",
+            "write_errors",
+            "checksum_errors",
+            "slow_ios",
+            name="Health",
+        ),
+    )
 
     class Meta:
         model = ZFSVdevMemberHealthReading
-        fields = ["member", "captured_at", "state", "read_errors", "write_errors", "checksum_errors", "slow_ios", "tags"]
+        fields = [
+            "member",
+            "captured_at",
+            "state",
+            "read_errors",
+            "write_errors",
+            "checksum_errors",
+            "slow_ios",
+            "tags",
+        ]
 
 
 class ZFSVdevMemberHealthReadingFilterForm(NetBoxModelFilterSetForm):
     model = ZFSVdevMemberHealthReading
-    member_id = DynamicModelMultipleChoiceField(queryset=ZFSVdevMember.objects.all(), required=False, label="Vdev member")
+    member_id = DynamicModelMultipleChoiceField(
+        queryset=ZFSVdevMember.objects.all(), required=False, label="Vdev member"
+    )
     state = forms.MultipleChoiceField(choices=ZFSHealthChoices, required=False)
     tag = TagFilterField(ZFSVdevMemberHealthReading)

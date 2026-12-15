@@ -15,6 +15,7 @@ Pools match ``ZFSPool.pool_guid``; members match the ``ZFSVdevMember`` in that p
 is that number on the netbox-fs Disk of the Asset with that serial. Anything that does not match
 exactly one object is reported, never guessed. A pool whose capture time has not moved is left alone.
 """
+
 import base64
 import json
 import os
@@ -25,7 +26,12 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from .choices import ZFSHealthChoices, ZFSScanStateChoices
 from .models import (
-    MemberHealthMetrics, PoolHealthMetrics, ZFSPool, ZFSPoolHealth, ZFSVdevMember, ZFSVdevMemberHealth,
+    MemberHealthMetrics,
+    PoolHealthMetrics,
+    ZFSPool,
+    ZFSPoolHealth,
+    ZFSVdevMember,
+    ZFSVdevMemberHealth,
 )
 
 QUERIES = ("zfs_pool_metric", "zfs_member_metric", "zfs_captured_at_seconds")
@@ -102,7 +108,12 @@ def parse(results):
         labels = sample["metric"]
         serial = " ".join(labels.get("serial", "").split())
         name = labels.get("field")
-        if (p := pool(sample)) is not None and serial and labels.get("partition", "").isdigit() and name in MEMBER_FIELDS:
+        if (
+            (p := pool(sample)) is not None
+            and serial
+            and labels.get("partition", "").isdigit()
+            and name in MEMBER_FIELDS
+        ):
             p.members.setdefault((serial, int(labels["partition"])), {})[name] = _value(name, sample["value"][1])
     for sample in results.get("zfs_captured_at_seconds", []):
         if (p := pool(sample)) is not None:
@@ -144,9 +155,13 @@ def apply(pools):
         _write(ZFSPoolHealth, "pool", pool, p.values, p.captured_at)
         result.pools_written.append(pool.name)
         for (serial, number), values in sorted(p.members.items()):
-            members = list(ZFSVdevMember.objects.filter(
-                vdev__pool=pool, partition__number=number, partition__disk__asset__serial=serial,
-            )[:2])
+            members = list(
+                ZFSVdevMember.objects.filter(
+                    vdev__pool=pool,
+                    partition__number=number,
+                    partition__disk__asset__serial=serial,
+                )[:2]
+            )
             if len(members) != 1:
                 (result.members_ambiguous if members else result.members_unmatched).append((guid, serial, number))
                 continue

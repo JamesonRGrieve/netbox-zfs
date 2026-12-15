@@ -6,8 +6,15 @@ from netbox.filtersets import NetBoxModelFilterSet
 from netbox_fs.models import Partition
 from .choices import VdevClassChoices, VdevRedundancyChoices, ZFSHealthChoices, ZFSScanStateChoices
 from .models import (
-    ZFSDataset, ZFSPool, ZFSPoolHealth, ZFSPoolHealthReading, ZFSVdev, ZFSVdevMember,
-    ZFSVdevMemberHealth, ZFSVdevMemberHealthReading, ZFSVolume,
+    ZFSDataset,
+    ZFSPool,
+    ZFSPoolHealth,
+    ZFSPoolHealthReading,
+    ZFSVdev,
+    ZFSVdevMember,
+    ZFSVdevMemberHealth,
+    ZFSVdevMemberHealthReading,
+    ZFSVolume,
 )
 
 
@@ -22,9 +29,7 @@ class ZFSPoolFilterSet(NetBoxModelFilterSet):
         fields = ["id", "name", "pool_guid", "ashift", "autotrim", "autoexpand"]
 
     def search(self, queryset, name, value):
-        return queryset.filter(
-            Q(name__icontains=value) | Q(pool_guid__icontains=value) | Q(comment__icontains=value)
-        )
+        return queryset.filter(Q(name__icontains=value) | Q(pool_guid__icontains=value) | Q(comment__icontains=value))
 
 
 class ZFSVdevFilterSet(NetBoxModelFilterSet):
@@ -55,9 +60,7 @@ class ZFSVdevMemberFilterSet(NetBoxModelFilterSet):
         fields = ["id", "device_link_type", "whole_disk"]
 
     def search(self, queryset, name, value):
-        return queryset.filter(
-            Q(vdev__pool__name__icontains=value) | Q(partition__name__icontains=value)
-        )
+        return queryset.filter(Q(vdev__pool__name__icontains=value) | Q(partition__name__icontains=value))
 
 
 class ZFSDatasetFilterSet(NetBoxModelFilterSet):
@@ -71,16 +74,32 @@ class ZFSDatasetFilterSet(NetBoxModelFilterSet):
     class Meta:
         model = ZFSDataset
         fields = [
-            "id", "name", "recordsize", "compression", "checksum", "copies", "atime", "relatime",
-            "dedup", "sync", "logbias", "redundant_metadata", "dnodesize", "volmode", "readonly",
-            "canmount", "mountpoint", "snapdir", "xattr", "acltype", "casesensitivity",
+            "id",
+            "name",
+            "recordsize",
+            "compression",
+            "checksum",
+            "copies",
+            "atime",
+            "relatime",
+            "dedup",
+            "sync",
+            "logbias",
+            "redundant_metadata",
+            "dnodesize",
+            "volmode",
+            "readonly",
+            "canmount",
+            "mountpoint",
+            "snapdir",
+            "xattr",
+            "acltype",
+            "casesensitivity",
             "encryption",
         ]
 
     def search(self, queryset, name, value):
-        return queryset.filter(
-            Q(name__icontains=value) | Q(mountpoint__icontains=value) | Q(sharenfs__icontains=value)
-        )
+        return queryset.filter(Q(name__icontains=value) | Q(mountpoint__icontains=value) | Q(sharenfs__icontains=value))
 
 
 class ZFSVolumeFilterSet(NetBoxModelFilterSet):
@@ -94,8 +113,20 @@ class ZFSVolumeFilterSet(NetBoxModelFilterSet):
     class Meta:
         model = ZFSVolume
         fields = [
-            "id", "name", "volsize", "volblocksize", "volmode", "snapdev", "compression",
-            "checksum", "copies", "dedup", "sync", "logbias", "redundant_metadata", "readonly",
+            "id",
+            "name",
+            "volsize",
+            "volblocksize",
+            "volmode",
+            "snapdev",
+            "compression",
+            "checksum",
+            "copies",
+            "dedup",
+            "sync",
+            "logbias",
+            "redundant_metadata",
+            "readonly",
             "encryption",
         ]
 
@@ -112,7 +143,15 @@ class ZFSPoolHealthFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = ZFSPoolHealth
-        fields = ["id", "captured_at", "capacity_percent", "fragmentation_percent", "data_errors", "scrub_errors", "scrub_end"]
+        fields = [
+            "id",
+            "captured_at",
+            "capacity_percent",
+            "fragmentation_percent",
+            "data_errors",
+            "scrub_errors",
+            "scrub_end",
+        ]
 
     def search(self, queryset, name, value):
         return queryset.filter(Q(pool__name__icontains=value) | Q(pool__pool_guid__icontains=value))
@@ -127,7 +166,15 @@ class ZFSPoolHealthReadingFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = ZFSPoolHealthReading
-        fields = ["id", "captured_at", "capacity_percent", "fragmentation_percent", "data_errors", "scrub_errors", "scrub_end"]
+        fields = [
+            "id",
+            "captured_at",
+            "capacity_percent",
+            "fragmentation_percent",
+            "data_errors",
+            "scrub_errors",
+            "scrub_end",
+        ]
 
     def search(self, queryset, name, value):
         return queryset.filter(Q(pool__name__icontains=value) | Q(pool__pool_guid__icontains=value))
@@ -148,8 +195,7 @@ class ZFSVdevMemberHealthFilterSet(NetBoxModelFilterSet):
 
     def search(self, queryset, name, value):
         return queryset.filter(
-            Q(member__vdev__pool__name__icontains=value)
-            | Q(member__partition__disk__asset__serial__icontains=value)
+            Q(member__vdev__pool__name__icontains=value) | Q(member__partition__disk__asset__serial__icontains=value)
         )
 
 
@@ -168,6 +214,5 @@ class ZFSVdevMemberHealthReadingFilterSet(NetBoxModelFilterSet):
 
     def search(self, queryset, name, value):
         return queryset.filter(
-            Q(member__vdev__pool__name__icontains=value)
-            | Q(member__partition__disk__asset__serial__icontains=value)
+            Q(member__vdev__pool__name__icontains=value) | Q(member__partition__disk__asset__serial__icontains=value)
         )

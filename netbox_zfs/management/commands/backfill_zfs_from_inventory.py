@@ -10,6 +10,7 @@ both a live member partition and a hot-spare partition — split those manually 
 Idempotent (get_or_create throughout). ``--dry-run`` writes nothing; ``--deprecate-fields`` then
 deletes the three legacy CustomField definitions. SMART and hardware-identity custom fields are
 untouched (SMART is migrated separately by netbox-smart's backfill command)."""
+
 from django.core.management.base import BaseCommand
 from netbox_fs.models import Disk, Partition
 from netbox_inventory.models import Asset
@@ -89,20 +90,19 @@ class Command(BaseCommand):
                 members += 1
                 continue
 
-            disk, _ = Disk.objects.get_or_create(
-                asset=asset, defaults={"total_sectors": _total_sectors(cf)}
-            )
+            disk, _ = Disk.objects.get_or_create(asset=asset, defaults={"total_sectors": _total_sectors(cf)})
             partition = disk.partitions.filter(usage="zfs_member").first()
             if partition is None:
                 if disk.partitions.exists():
-                    self.stderr.write(
-                        f"WARN {asset}: disk already partitioned; skipping member synthesis."
-                    )
+                    self.stderr.write(f"WARN {asset}: disk already partitioned; skipping member synthesis.")
                     warned += 1
                     continue
                 partition = Partition.objects.create(
-                    disk=disk, number=1, start_sector=0,
-                    end_sector=max(0, disk.total_sectors - 1), usage="zfs_member",
+                    disk=disk,
+                    number=1,
+                    start_sector=0,
+                    end_sector=max(0, disk.total_sectors - 1),
+                    usage="zfs_member",
                 )
 
             pool, pool_created = ZFSPool.objects.get_or_create(name=zpool, host=host)
@@ -114,9 +114,7 @@ class Command(BaseCommand):
                 defaults={"redundancy": _redundancy(vdev_name)},
             )
             vdevs += 1 if vdev_created else 0
-            _, member_created = ZFSVdevMember.objects.get_or_create(
-                partition=partition, defaults={"vdev": vdev}
-            )
+            _, member_created = ZFSVdevMember.objects.get_or_create(partition=partition, defaults={"vdev": vdev})
             members += 1 if member_created else 0
 
         self.stdout.write(

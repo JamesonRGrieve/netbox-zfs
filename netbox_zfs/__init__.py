@@ -9,6 +9,7 @@ partition is modeled faithfully (each partition joins a different vdev). Depends
 Observed health (pool state, capacity, scrub results, per-member error counters) is kept beside the
 designed topology as a latest snapshot plus daily history, filled by a daily OpenObserve sync job.
 """
+
 from netbox.plugins import PluginConfig
 
 __version__ = "0.1.0"

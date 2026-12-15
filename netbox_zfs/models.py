@@ -1,16 +1,36 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """ZFS topology model: pools, vdevs, vdev members (which reference netbox-fs partitions), and the
 dataset/zvol namespace. Designed *intent* lives here; live pool health is reconciler output."""
+
 from django.db import models
 from django.urls import reverse
 from netbox.models import NetBoxModel
 from .choices import (
-    DeviceLinkTypeChoices, ZFSHealthChoices, ZFSScanStateChoices, VdevClassChoices, VdevRedundancyChoices, ZFSAclInheritChoices,
-    ZFSAclModeChoices, ZFSAclTypeChoices, ZFSCacheChoices, ZFSCanmountChoices,
-    ZFSCasesensitivityChoices, ZFSChecksumChoices, ZFSCompressionChoices, ZFSDedupChoices,
-    ZFSDnodeSizeChoices, ZFSEncryptionChoices, ZFSKeyformatChoices, ZFSLogbiasChoices,
-    ZFSNormalizationChoices, ZFSOnOffChoices, ZFSRedundantMetadataChoices, ZFSSnapdirChoices,
-    ZFSSyncChoices, ZFSVolModeChoices, ZFSXattrChoices,
+    DeviceLinkTypeChoices,
+    ZFSHealthChoices,
+    ZFSScanStateChoices,
+    VdevClassChoices,
+    VdevRedundancyChoices,
+    ZFSAclInheritChoices,
+    ZFSAclModeChoices,
+    ZFSAclTypeChoices,
+    ZFSCacheChoices,
+    ZFSCanmountChoices,
+    ZFSCasesensitivityChoices,
+    ZFSChecksumChoices,
+    ZFSCompressionChoices,
+    ZFSDedupChoices,
+    ZFSDnodeSizeChoices,
+    ZFSEncryptionChoices,
+    ZFSKeyformatChoices,
+    ZFSLogbiasChoices,
+    ZFSNormalizationChoices,
+    ZFSOnOffChoices,
+    ZFSRedundantMetadataChoices,
+    ZFSSnapdirChoices,
+    ZFSSyncChoices,
+    ZFSVolModeChoices,
+    ZFSXattrChoices,
 )
 
 # ZFS properties that inherit down the dataset hierarchy: a child whose field is
@@ -19,14 +39,45 @@ from .choices import (
 # (quota, reservation, canmount, the create-time-immutables, encryption key
 # material, mountpoint — whose path is rewritten per child) resolve to the local
 # value only. Used by ``ZFSDataset.effective()``.
-INHERITABLE_PROPERTIES = frozenset({
-    "atime", "relatime", "checksum", "compression", "copies", "dedup", "devices", "exec",
-    "logbias", "nbmand", "primarycache", "secondarycache", "readonly", "recordsize",
-    "redundant_metadata", "setuid", "sharenfs", "sharesmb", "snapdir", "sync", "xattr",
-    "acltype", "aclinherit", "aclmode", "dnodesize", "special_small_blocks", "vscan",
-    "volmode", "context", "fscontext", "defcontext", "rootcontext", "mlslabel",
-    "snapshot_limit", "filesystem_limit",
-})
+INHERITABLE_PROPERTIES = frozenset(
+    {
+        "atime",
+        "relatime",
+        "checksum",
+        "compression",
+        "copies",
+        "dedup",
+        "devices",
+        "exec",
+        "logbias",
+        "nbmand",
+        "primarycache",
+        "secondarycache",
+        "readonly",
+        "recordsize",
+        "redundant_metadata",
+        "setuid",
+        "sharenfs",
+        "sharesmb",
+        "snapdir",
+        "sync",
+        "xattr",
+        "acltype",
+        "aclinherit",
+        "aclmode",
+        "dnodesize",
+        "special_small_blocks",
+        "vscan",
+        "volmode",
+        "context",
+        "fscontext",
+        "defcontext",
+        "rootcontext",
+        "mlslabel",
+        "snapshot_limit",
+        "filesystem_limit",
+    }
+)
 
 
 class ZFSPool(NetBoxModel):
@@ -85,15 +136,9 @@ class ZFSVdev(NetBoxModel):
     layout), so e.g. a mirrored SLOG is ``class=log, redundancy=mirror``."""
 
     pool = models.ForeignKey(ZFSPool, on_delete=models.CASCADE, related_name="vdevs")
-    vdev_class = models.CharField(
-        max_length=8, choices=VdevClassChoices, default=VdevClassChoices.DATA
-    )
-    redundancy = models.CharField(
-        max_length=8, choices=VdevRedundancyChoices, default=VdevRedundancyChoices.STRIPE
-    )
-    index = models.PositiveSmallIntegerField(
-        default=0, help_text="Order of this vdev within its class in the pool."
-    )
+    vdev_class = models.CharField(max_length=8, choices=VdevClassChoices, default=VdevClassChoices.DATA)
+    redundancy = models.CharField(max_length=8, choices=VdevRedundancyChoices, default=VdevRedundancyChoices.STRIPE)
+    index = models.PositiveSmallIntegerField(default=0, help_text="Order of this vdev within its class in the pool.")
     draid_config = models.JSONField(
         default=dict,
         blank=True,
@@ -144,9 +189,7 @@ class ZFSVdevMember(NetBoxModel):
     class Meta:
         ordering = ["vdev", "partition"]
         verbose_name = "ZFS Vdev Member"
-        constraints = [
-            models.UniqueConstraint(fields=["vdev", "partition"], name="netbox_zfs_vdevmember_unique")
-        ]
+        constraints = [models.UniqueConstraint(fields=["vdev", "partition"], name="netbox_zfs_vdevmember_unique")]
 
     def __str__(self):
         return f"{self.vdev} ← {self.partition}"
@@ -159,9 +202,7 @@ class ZFSDataset(NetBoxModel):
     """A ZFS filesystem dataset. Hierarchical via ``parent`` (ZFS ``destroy -r`` cascades)."""
 
     pool = models.ForeignKey(ZFSPool, on_delete=models.CASCADE, related_name="datasets")
-    parent = models.ForeignKey(
-        "self", on_delete=models.CASCADE, null=True, blank=True, related_name="children"
-    )
+    parent = models.ForeignKey("self", on_delete=models.CASCADE, null=True, blank=True, related_name="children")
     name = models.CharField(max_length=255, help_text="Full dataset path, e.g. tank/db/postgres.")
     recordsize = models.CharField(max_length=16, blank=True, help_text="e.g. 128K, 16K.")
     compression = models.CharField(max_length=16, choices=ZFSCompressionChoices, blank=True)
@@ -203,9 +244,7 @@ class ZFSDataset(NetBoxModel):
     redundant_metadata = models.CharField(max_length=4, choices=ZFSRedundantMetadataChoices, blank=True)
     dnodesize = models.CharField(max_length=6, choices=ZFSDnodeSizeChoices, blank=True)
     volmode = models.CharField(max_length=7, choices=ZFSVolModeChoices, blank=True)
-    copies = models.PositiveSmallIntegerField(
-        null=True, blank=True, choices=[(1, "1"), (2, "2"), (3, "3")]
-    )
+    copies = models.PositiveSmallIntegerField(null=True, blank=True, choices=[(1, "1"), (2, "2"), (3, "3")])
     # --- create-time immutables (not inherited) ---
     casesensitivity = models.CharField(max_length=11, choices=ZFSCasesensitivityChoices, blank=True)
     normalization = models.CharField(max_length=6, choices=ZFSNormalizationChoices, blank=True)
@@ -226,7 +265,8 @@ class ZFSDataset(NetBoxModel):
     defcontext = models.CharField(max_length=255, blank=True)
     rootcontext = models.CharField(max_length=255, blank=True)
     advanced = models.JSONField(
-        default=dict, blank=True,
+        default=dict,
+        blank=True,
         help_text="Forward-compat catch-all for ZFS properties not yet modelled as fields.",
     )
 
@@ -234,9 +274,7 @@ class ZFSDataset(NetBoxModel):
         ordering = ["pool", "name"]
         verbose_name = "ZFS Dataset"
         constraints = [
-            models.UniqueConstraint(
-                fields=["pool", "name"], name="netbox_zfs_dataset_unique_pool_name"
-            ),
+            models.UniqueConstraint(fields=["pool", "name"], name="netbox_zfs_dataset_unique_pool_name"),
         ]
 
     def __str__(self):
@@ -281,23 +319,19 @@ class ZFSVolume(NetBoxModel):
         help_text="Parent dataset for namespace placement (optional).",
     )
     name = models.CharField(max_length=255, help_text="Full zvol path, e.g. tank/vm/disk-0.")
-    volsize = models.CharField(
-        max_length=32, help_text="Volume size, e.g. 10G — defines the block device size."
-    )
-    volblocksize = models.CharField(
-        max_length=16, blank=True, help_text="Block size set at creation, e.g. 8K, 16K."
-    )
+    volsize = models.CharField(max_length=32, help_text="Volume size, e.g. 10G — defines the block device size.")
+    volblocksize = models.CharField(max_length=16, blank=True, help_text="Block size set at creation, e.g. 8K, 16K.")
     volmode = models.CharField(max_length=7, choices=ZFSVolModeChoices, blank=True)
     snapdev = models.CharField(
-        max_length=7, choices=ZFSSnapdirChoices, blank=True,
+        max_length=7,
+        choices=ZFSSnapdirChoices,
+        blank=True,
         help_text="Visibility of zvol snapshot device nodes (hidden/visible).",
     )
     compression = models.CharField(max_length=16, choices=ZFSCompressionChoices, blank=True)
     dedup = models.CharField(max_length=8, choices=ZFSDedupChoices, blank=True)
     checksum = models.CharField(max_length=10, choices=ZFSChecksumChoices, blank=True)
-    copies = models.PositiveSmallIntegerField(
-        null=True, blank=True, choices=[(1, "1"), (2, "2"), (3, "3")]
-    )
+    copies = models.PositiveSmallIntegerField(null=True, blank=True, choices=[(1, "1"), (2, "2"), (3, "3")])
     readonly = models.CharField(max_length=3, choices=ZFSOnOffChoices, blank=True)
     sync = models.CharField(max_length=8, choices=ZFSSyncChoices, blank=True)
     logbias = models.CharField(max_length=10, choices=ZFSLogbiasChoices, blank=True)
@@ -317,7 +351,8 @@ class ZFSVolume(NetBoxModel):
     defcontext = models.CharField(max_length=255, blank=True)
     rootcontext = models.CharField(max_length=255, blank=True)
     advanced = models.JSONField(
-        default=dict, blank=True,
+        default=dict,
+        blank=True,
         help_text="Forward-compat catch-all for ZFS properties not yet modelled as fields.",
     )
 
@@ -325,9 +360,7 @@ class ZFSVolume(NetBoxModel):
         ordering = ["pool", "name"]
         verbose_name = "ZFS Volume (zvol)"
         constraints = [
-            models.UniqueConstraint(
-                fields=["pool", "name"], name="netbox_zfs_volume_unique_pool_name"
-            ),
+            models.UniqueConstraint(fields=["pool", "name"], name="netbox_zfs_volume_unique_pool_name"),
         ]
 
     def __str__(self):
@@ -369,8 +402,16 @@ class PoolHealthMetrics(_HealthBase):
     scrub_errors = models.BigIntegerField(null=True, blank=True, help_text="Errors the last scrub found.")
 
     METRIC_FIELDS = (
-        "health", "size_bytes", "allocated_bytes", "free_bytes", "fragmentation_percent",
-        "capacity_percent", "data_errors", "scrub_state", "scrub_end", "scrub_errors",
+        "health",
+        "size_bytes",
+        "allocated_bytes",
+        "free_bytes",
+        "fragmentation_percent",
+        "capacity_percent",
+        "data_errors",
+        "scrub_state",
+        "scrub_end",
+        "scrub_errors",
     )
 
     class Meta:

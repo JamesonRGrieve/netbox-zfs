@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Backfill management-command tests against a real DB (no mocks): cross-plugin synthesis of
 Disk/Partition (netbox-fs) + Pool/Vdev/Member (netbox-zfs) from legacy Asset custom fields."""
+
 from io import StringIO
 from dcim.models import Manufacturer
 from django.core.management import call_command
@@ -17,15 +18,21 @@ class BackfillZFSCommandTest(TestCase):
         mfr = Manufacturer.objects.create(name="ACME", slug="acme")
         iit = InventoryItemType.objects.create(manufacturer=mfr, model="DM1", slug="dm1")
         cls.a1 = Asset.objects.create(
-            inventoryitem_type=iit, serial="Z-1", status="stored",
+            inventoryitem_type=iit,
+            serial="Z-1",
+            status="stored",
             custom_field_data={"zpool": "tank", "vdev": "raidz2-0", "vdev_role": "data", "drive_capacity_gb": 1000},
         )
         cls.a2 = Asset.objects.create(
-            inventoryitem_type=iit, serial="Z-2", status="stored",
+            inventoryitem_type=iit,
+            serial="Z-2",
+            status="stored",
             custom_field_data={"zpool": "tank", "vdev": "raidz2-0", "vdev_role": "data", "drive_capacity_gb": 1000},
         )
         cls.a_spare = Asset.objects.create(
-            inventoryitem_type=iit, serial="Z-S", status="stored",
+            inventoryitem_type=iit,
+            serial="Z-S",
+            status="stored",
             custom_field_data={"zpool": "tank", "vdev": "", "vdev_role": "spare", "drive_capacity_gb": 1000},
         )
         cls.a_none = Asset.objects.create(

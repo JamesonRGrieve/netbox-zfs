@@ -3,6 +3,7 @@
 cross-plugin partition FK + PROTECT, shared-spare (one partition across vdevs) + per-vdev
 uniqueness, the dual-partition (live + spare) drive, mirrored SLOG, dataset hierarchy cascade,
 and required-volsize zvols."""
+
 from dcim.models import Manufacturer
 from django.db import transaction
 from django.db.models import ProtectedError
@@ -118,9 +119,7 @@ class ZFSVdevMemberModelTest(TestCase):
         disk = _disk(self.iit, "M-DUAL")
         live = self._part(disk, 1, 2048, 500_000)
         spare = self._part(disk, 2, 500_001, 999_999)
-        spare_vdev = ZFSVdev.objects.create(
-            pool=self.pool, vdev_class=VdevClassChoices.SPARE, index=0
-        )
+        spare_vdev = ZFSVdev.objects.create(pool=self.pool, vdev_class=VdevClassChoices.SPARE, index=0)
         m_live = ZFSVdevMember.objects.create(vdev=self.vdev, partition=live)
         m_spare = ZFSVdevMember.objects.create(vdev=spare_vdev, partition=spare)
         self.assertEqual(m_live.partition.disk, m_spare.partition.disk)
@@ -153,17 +152,53 @@ class ZFSDatasetModelTest(TestCase):
     def test_full_property_surface_round_trip(self):
         """Every promoted settable property persists as its own column."""
         d = ZFSDataset.objects.create(
-            pool=self.pool, name="tank/full", recordsize="1M", compression="zstd",
-            checksum="blake3", copies=2, atime="off", relatime="on", exec="off", setuid="off",
-            devices="off", readonly="on", nbmand="off", vscan="off", overlay="on", zoned="off",
-            xattr="sa", acltype="posix", aclinherit="passthrough", aclmode="passthrough",
-            sync="disabled", logbias="throughput", snapdir="visible", primarycache="metadata",
-            secondarycache="none", redundant_metadata="most", dnodesize="auto", volmode="dev",
-            casesensitivity="insensitive", normalization="formD", utf8only="on", version="5",
-            sharenfs="rw=192.168.5.130/31", sharesmb="off", quota="10G", refquota="8G",
-            reservation="1G", refreservation="512M", snapshot_limit="100", filesystem_limit="50",
-            special_small_blocks="32K", mlslabel="none", context="system_u:object_r:tmp_t",
-            fscontext="x", defcontext="y", rootcontext="z", pbkdf2iters=350000,
+            pool=self.pool,
+            name="tank/full",
+            recordsize="1M",
+            compression="zstd",
+            checksum="blake3",
+            copies=2,
+            atime="off",
+            relatime="on",
+            exec="off",
+            setuid="off",
+            devices="off",
+            readonly="on",
+            nbmand="off",
+            vscan="off",
+            overlay="on",
+            zoned="off",
+            xattr="sa",
+            acltype="posix",
+            aclinherit="passthrough",
+            aclmode="passthrough",
+            sync="disabled",
+            logbias="throughput",
+            snapdir="visible",
+            primarycache="metadata",
+            secondarycache="none",
+            redundant_metadata="most",
+            dnodesize="auto",
+            volmode="dev",
+            casesensitivity="insensitive",
+            normalization="formD",
+            utf8only="on",
+            version="5",
+            sharenfs="rw=192.168.5.130/31",
+            sharesmb="off",
+            quota="10G",
+            refquota="8G",
+            reservation="1G",
+            refreservation="512M",
+            snapshot_limit="100",
+            filesystem_limit="50",
+            special_small_blocks="32K",
+            mlslabel="none",
+            context="system_u:object_r:tmp_t",
+            fscontext="x",
+            defcontext="y",
+            rootcontext="z",
+            pbkdf2iters=350000,
         )
         d.refresh_from_db()
         self.assertEqual(d.checksum, "blake3")
@@ -186,13 +221,9 @@ class ZFSDatasetInheritanceTest(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.pool = ZFSPool.objects.create(name="tank")
-        cls.root = ZFSDataset.objects.create(
-            pool=cls.pool, name="tank", compression="zstd", atime="off", quota="100G"
-        )
+        cls.root = ZFSDataset.objects.create(pool=cls.pool, name="tank", compression="zstd", atime="off", quota="100G")
         cls.mid = ZFSDataset.objects.create(pool=cls.pool, name="tank/db", parent=cls.root)
-        cls.leaf = ZFSDataset.objects.create(
-            pool=cls.pool, name="tank/db/pg", parent=cls.mid, compression="lz4"
-        )
+        cls.leaf = ZFSDataset.objects.create(pool=cls.pool, name="tank/db/pg", parent=cls.mid, compression="lz4")
 
     def test_local_value_wins(self):
         self.assertEqual(self.leaf.effective("compression"), "lz4")
@@ -229,13 +260,33 @@ class ZFSVolumeModelTest(TestCase):
 
     def test_full_property_surface_round_trip(self):
         v = ZFSVolume.objects.create(
-            pool=self.pool, name="tank/vm/disk1", volsize="20G", volblocksize="16K",
-            volmode="dev", snapdev="visible", compression="zstd", checksum="sha256", copies=3,
-            dedup="off", readonly="on", sync="always", logbias="latency", primarycache="all",
-            secondarycache="metadata", redundant_metadata="some", reservation="1G",
-            refreservation="20G", encryption="aes-256-gcm", keyformat="passphrase",
-            keylocation="prompt", pbkdf2iters=500000, mlslabel="none", context="c",
-            fscontext="f", defcontext="d", rootcontext="r",
+            pool=self.pool,
+            name="tank/vm/disk1",
+            volsize="20G",
+            volblocksize="16K",
+            volmode="dev",
+            snapdev="visible",
+            compression="zstd",
+            checksum="sha256",
+            copies=3,
+            dedup="off",
+            readonly="on",
+            sync="always",
+            logbias="latency",
+            primarycache="all",
+            secondarycache="metadata",
+            redundant_metadata="some",
+            reservation="1G",
+            refreservation="20G",
+            encryption="aes-256-gcm",
+            keyformat="passphrase",
+            keylocation="prompt",
+            pbkdf2iters=500000,
+            mlslabel="none",
+            context="c",
+            fscontext="f",
+            defcontext="d",
+            rootcontext="r",
         )
         v.refresh_from_db()
         self.assertEqual(v.volmode, "dev")
