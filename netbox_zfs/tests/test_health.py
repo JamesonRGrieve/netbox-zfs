@@ -9,7 +9,9 @@ import time
 import unittest
 from base64 import b64encode
 from datetime import datetime, timezone
+from typing import Any, ClassVar
 from urllib.request import Request, urlopen
+
 from core.choices import JobStatusChoices
 from core.models import Job
 from dcim.models import Manufacturer
@@ -17,9 +19,9 @@ from django.test import TestCase
 from netbox_fs.models import Disk, Partition
 from netbox_inventory.models import Asset, InventoryItemType
 from utilities.testing import ViewTestCases
+
 from netbox_zfs import sync
 from netbox_zfs.jobs import ZFSHealthSyncJob
-from netbox_zfs.tests.test_api import _CRUD
 from netbox_zfs.models import (
     ZFSPool,
     ZFSPoolHealth,
@@ -29,6 +31,7 @@ from netbox_zfs.models import (
     ZFSVdevMemberHealth,
     ZFSVdevMemberHealthReading,
 )
+from netbox_zfs.tests.test_api import _CRUD
 
 T1 = datetime(2026, 11, 1, 20, 30, tzinfo=timezone.utc)
 T2 = datetime(2026, 11, 2, 20, 30, tzinfo=timezone.utc)
@@ -136,7 +139,7 @@ class ParseTest(TestCase):
 
 class ApplyTest(TestCase):
     def test_writes_pool_and_members_and_reports_gaps(self):
-        pool, (m1, m2) = topology()
+        pool, (m1, _m2) = topology()
         r = sync.apply(
             sync.parse(
                 merged(
@@ -197,8 +200,8 @@ class ConfigTest(TestCase):
 
 class PoolHealthReadingAPITest(*_CRUD):
     model = ZFSPoolHealthReading
-    brief_fields = ["captured_at", "display", "health", "id", "pool", "url"]
-    bulk_update_data = {"health": "DEGRADED"}
+    brief_fields: ClassVar[Any] = ["captured_at", "display", "health", "id", "pool", "url"]
+    bulk_update_data: ClassVar[Any] = {"health": "DEGRADED"}
 
     @classmethod
     def setUpTestData(cls):
@@ -223,8 +226,8 @@ class PoolHealthReadingAPITest(*_CRUD):
 
 class MemberHealthAPITest(*_CRUD):
     model = ZFSVdevMemberHealth
-    brief_fields = ["captured_at", "display", "id", "member", "state", "url"]
-    bulk_update_data = {"state": "FAULTED"}
+    brief_fields: ClassVar[Any] = ["captured_at", "display", "id", "member", "state", "url"]
+    bulk_update_data: ClassVar[Any] = {"state": "FAULTED"}
 
     @classmethod
     def setUpTestData(cls):

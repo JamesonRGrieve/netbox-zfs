@@ -4,6 +4,7 @@ from dcim.models import Device
 from django.db.models import Q
 from netbox.filtersets import NetBoxModelFilterSet
 from netbox_fs.models import Partition
+
 from .choices import VdevClassChoices, VdevRedundancyChoices, ZFSHealthChoices, ZFSScanStateChoices
 from .models import (
     ZFSDataset,
@@ -26,7 +27,7 @@ class ZFSPoolFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = ZFSPool
-        fields = ["id", "name", "pool_guid", "ashift", "autotrim", "autoexpand"]
+        fields = ("id", "name", "pool_guid", "ashift", "autotrim", "autoexpand")
 
     def search(self, queryset, name, value):
         return queryset.filter(Q(name__icontains=value) | Q(pool_guid__icontains=value) | Q(comment__icontains=value))
@@ -41,7 +42,7 @@ class ZFSVdevFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = ZFSVdev
-        fields = ["id", "index"]
+        fields = ("id", "index")
 
     def search(self, queryset, name, value):
         return queryset.filter(Q(pool__name__icontains=value))
@@ -57,7 +58,7 @@ class ZFSVdevMemberFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = ZFSVdevMember
-        fields = ["id", "device_link_type", "whole_disk"]
+        fields = ("id", "device_link_type", "whole_disk")
 
     def search(self, queryset, name, value):
         return queryset.filter(Q(vdev__pool__name__icontains=value) | Q(partition__name__icontains=value))
@@ -73,7 +74,7 @@ class ZFSDatasetFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = ZFSDataset
-        fields = [
+        fields = (
             "id",
             "name",
             "recordsize",
@@ -96,7 +97,7 @@ class ZFSDatasetFilterSet(NetBoxModelFilterSet):
             "acltype",
             "casesensitivity",
             "encryption",
-        ]
+        )
 
     def search(self, queryset, name, value):
         return queryset.filter(Q(name__icontains=value) | Q(mountpoint__icontains=value) | Q(sharenfs__icontains=value))
@@ -112,7 +113,7 @@ class ZFSVolumeFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = ZFSVolume
-        fields = [
+        fields = (
             "id",
             "name",
             "volsize",
@@ -128,7 +129,7 @@ class ZFSVolumeFilterSet(NetBoxModelFilterSet):
             "redundant_metadata",
             "readonly",
             "encryption",
-        ]
+        )
 
     def search(self, queryset, name, value):
         return queryset.filter(Q(name__icontains=value))
@@ -143,7 +144,7 @@ class ZFSPoolHealthFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = ZFSPoolHealth
-        fields = [
+        fields = (
             "id",
             "captured_at",
             "capacity_percent",
@@ -151,7 +152,7 @@ class ZFSPoolHealthFilterSet(NetBoxModelFilterSet):
             "data_errors",
             "scrub_errors",
             "scrub_end",
-        ]
+        )
 
     def search(self, queryset, name, value):
         return queryset.filter(Q(pool__name__icontains=value) | Q(pool__pool_guid__icontains=value))
@@ -166,7 +167,7 @@ class ZFSPoolHealthReadingFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = ZFSPoolHealthReading
-        fields = [
+        fields = (
             "id",
             "captured_at",
             "capacity_percent",
@@ -174,7 +175,7 @@ class ZFSPoolHealthReadingFilterSet(NetBoxModelFilterSet):
             "data_errors",
             "scrub_errors",
             "scrub_end",
-        ]
+        )
 
     def search(self, queryset, name, value):
         return queryset.filter(Q(pool__name__icontains=value) | Q(pool__pool_guid__icontains=value))
@@ -191,7 +192,7 @@ class ZFSVdevMemberHealthFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = ZFSVdevMemberHealth
-        fields = ["id", "captured_at", "read_errors", "write_errors", "checksum_errors", "slow_ios"]
+        fields = ("id", "captured_at", "read_errors", "write_errors", "checksum_errors", "slow_ios")
 
     def search(self, queryset, name, value):
         return queryset.filter(
@@ -210,7 +211,7 @@ class ZFSVdevMemberHealthReadingFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = ZFSVdevMemberHealthReading
-        fields = ["id", "captured_at", "read_errors", "write_errors", "checksum_errors", "slow_ios"]
+        fields = ("id", "captured_at", "read_errors", "write_errors", "checksum_errors", "slow_ios")
 
     def search(self, queryset, name, value):
         return queryset.filter(

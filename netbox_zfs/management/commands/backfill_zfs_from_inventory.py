@@ -14,6 +14,7 @@ untouched (SMART is migrated separately by netbox-smart's backfill command)."""
 from django.core.management.base import BaseCommand
 from netbox_fs.models import Disk, Partition
 from netbox_inventory.models import Asset
+
 from netbox_zfs.choices import VdevClassChoices, VdevRedundancyChoices
 from netbox_zfs.models import ZFSPool, ZFSVdev, ZFSVdevMember
 

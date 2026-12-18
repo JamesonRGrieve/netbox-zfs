@@ -3,12 +3,14 @@
 Disk/Partition (netbox-fs) + Pool/Vdev/Member (netbox-zfs) from legacy Asset custom fields."""
 
 from io import StringIO
+
 from dcim.models import Manufacturer
 from django.core.management import call_command
 from django.test import TestCase
 from extras.models import CustomField
 from netbox_fs.models import Disk, Partition
 from netbox_inventory.models import Asset, InventoryItemType
+
 from netbox_zfs.models import ZFSPool, ZFSVdev, ZFSVdevMember
 
 

@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from netbox.views import generic
+
 from . import filtersets, forms, models, tables
 
 
@@ -136,6 +137,7 @@ class ZFSPoolHealthView(generic.ObjectView):
     queryset = models.ZFSPoolHealth.objects.all()
 
     def get_extra_context(self, request, instance):
+        del request
         readings = tables.ZFSPoolHealthReadingTable(instance.readings[:HISTORY_ROWS], orderable=False)
         readings.columns.hide("pool")
         return {"readings_table": readings, "readings_count": instance.readings.count()}
@@ -191,6 +193,7 @@ class ZFSVdevMemberHealthView(generic.ObjectView):
     queryset = models.ZFSVdevMemberHealth.objects.all()
 
     def get_extra_context(self, request, instance):
+        del request
         readings = tables.ZFSVdevMemberHealthReadingTable(instance.readings[:HISTORY_ROWS], orderable=False)
         readings.columns.hide("member")
         return {"readings_table": readings, "readings_count": instance.readings.count()}

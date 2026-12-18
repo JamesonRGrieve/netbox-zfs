@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from netbox.api.viewsets import NetBoxModelViewSet
+
 from .. import filtersets
 from ..models import (
     ZFSDataset,
@@ -13,12 +14,12 @@ from ..models import (
     ZFSVolume,
 )
 from .serializers import (
+    ZFSDatasetSerializer,
     ZFSPoolHealthReadingSerializer,
     ZFSPoolHealthSerializer,
+    ZFSPoolSerializer,
     ZFSVdevMemberHealthReadingSerializer,
     ZFSVdevMemberHealthSerializer,
-    ZFSDatasetSerializer,
-    ZFSPoolSerializer,
     ZFSVdevMemberSerializer,
     ZFSVdevSerializer,
     ZFSVolumeSerializer,

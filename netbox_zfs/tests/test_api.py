@@ -2,10 +2,13 @@
 """REST API CRUD tests against a real DB + real API client (no mocks). Members exercise the
 cross-plugin FK to netbox_fs.Partition."""
 
+from typing import Any, ClassVar
+
 from dcim.models import Manufacturer
 from netbox_fs.models import Disk, Partition
 from netbox_inventory.models import Asset, InventoryItemType
 from utilities.testing import APIViewTestCases
+
 from netbox_zfs.models import ZFSDataset, ZFSPool, ZFSVdev, ZFSVdevMember, ZFSVolume
 
 
@@ -28,8 +31,8 @@ _CRUD = (
 
 class ZFSPoolAPITest(*_CRUD):
     model = ZFSPool
-    brief_fields = ["display", "id", "name", "pool_guid", "url"]
-    bulk_update_data = {"comment": "bulk"}
+    brief_fields: ClassVar[Any] = ["display", "id", "name", "pool_guid", "url"]
+    bulk_update_data: ClassVar[Any] = {"comment": "bulk"}
 
     @classmethod
     def setUpTestData(cls):
@@ -43,8 +46,8 @@ class ZFSPoolAPITest(*_CRUD):
 
 class ZFSVdevAPITest(*_CRUD):
     model = ZFSVdev
-    brief_fields = ["display", "id", "pool", "redundancy", "url", "vdev_class"]
-    bulk_update_data = {"redundancy": "mirror"}
+    brief_fields: ClassVar[Any] = ["display", "id", "pool", "redundancy", "url", "vdev_class"]
+    bulk_update_data: ClassVar[Any] = {"redundancy": "mirror"}
 
     @classmethod
     def setUpTestData(cls):
@@ -65,8 +68,8 @@ class ZFSVdevAPITest(*_CRUD):
 
 class ZFSVdevMemberAPITest(*_CRUD):
     model = ZFSVdevMember
-    brief_fields = ["display", "id", "partition", "url", "vdev"]
-    bulk_update_data = {"whole_disk": True}
+    brief_fields: ClassVar[Any] = ["display", "id", "partition", "url", "vdev"]
+    bulk_update_data: ClassVar[Any] = {"whole_disk": True}
 
     @classmethod
     def setUpTestData(cls):
@@ -102,8 +105,8 @@ class ZFSVdevMemberAPITest(*_CRUD):
 
 class ZFSDatasetAPITest(*_CRUD):
     model = ZFSDataset
-    brief_fields = ["display", "id", "name", "url"]
-    bulk_update_data = {"compression": "lz4"}
+    brief_fields: ClassVar[Any] = ["display", "id", "name", "url"]
+    bulk_update_data: ClassVar[Any] = {"compression": "lz4"}
 
     @classmethod
     def setUpTestData(cls):
@@ -136,8 +139,8 @@ class ZFSDatasetAPITest(*_CRUD):
 
 class ZFSVolumeAPITest(*_CRUD):
     model = ZFSVolume
-    brief_fields = ["display", "id", "name", "url", "volsize"]
-    bulk_update_data = {"compression": "zstd"}
+    brief_fields: ClassVar[Any] = ["display", "id", "name", "url", "volsize"]
+    bulk_update_data: ClassVar[Any] = {"compression": "zstd"}
 
     @classmethod
     def setUpTestData(cls):

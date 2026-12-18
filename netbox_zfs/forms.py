@@ -9,6 +9,7 @@ from utilities.forms.fields import (
     TagFilterField,
 )
 from utilities.forms.rendering import FieldSet
+
 from .choices import VdevClassChoices, VdevRedundancyChoices, ZFSHealthChoices
 from .models import (
     ZFSDataset,
@@ -33,7 +34,7 @@ class ZFSPoolForm(NetBoxModelForm):
 
     class Meta:
         model = ZFSPool
-        fields = ["name", "pool_guid", "host", "ashift", "autotrim", "autoexpand", "comment", "tags"]
+        fields = ("name", "pool_guid", "host", "ashift", "autotrim", "autoexpand", "comment", "tags")
 
 
 class ZFSVdevForm(NetBoxModelForm):
@@ -43,7 +44,7 @@ class ZFSVdevForm(NetBoxModelForm):
 
     class Meta:
         model = ZFSVdev
-        fields = ["pool", "vdev_class", "redundancy", "index", "draid_config", "tags"]
+        fields = ("pool", "vdev_class", "redundancy", "index", "draid_config", "tags")
 
 
 class ZFSVdevMemberForm(NetBoxModelForm):
@@ -54,7 +55,7 @@ class ZFSVdevMemberForm(NetBoxModelForm):
 
     class Meta:
         model = ZFSVdevMember
-        fields = ["vdev", "partition", "device_link_type", "whole_disk", "tags"]
+        fields = ("vdev", "partition", "device_link_type", "whole_disk", "tags")
 
 
 class ZFSDatasetForm(NetBoxModelForm):
@@ -127,7 +128,7 @@ class ZFSDatasetForm(NetBoxModelForm):
 
     class Meta:
         model = ZFSDataset
-        fields = [
+        fields = (
             "pool",
             "parent",
             "name",
@@ -185,7 +186,7 @@ class ZFSDatasetForm(NetBoxModelForm):
             "rootcontext",
             "advanced",
             "tags",
-        ]
+        )
 
 
 class ZFSVolumeForm(NetBoxModelForm):
@@ -222,7 +223,7 @@ class ZFSVolumeForm(NetBoxModelForm):
 
     class Meta:
         model = ZFSVolume
-        fields = [
+        fields = (
             "pool",
             "parent",
             "name",
@@ -254,7 +255,7 @@ class ZFSVolumeForm(NetBoxModelForm):
             "rootcontext",
             "advanced",
             "tags",
-        ]
+        )
 
 
 class ZFSPoolFilterForm(NetBoxModelFilterSetForm):
@@ -315,7 +316,7 @@ class ZFSPoolHealthForm(NetBoxModelForm):
 
     class Meta:
         model = ZFSPoolHealth
-        fields = [
+        fields = (
             "pool",
             "captured_at",
             "health",
@@ -329,7 +330,7 @@ class ZFSPoolHealthForm(NetBoxModelForm):
             "scrub_end",
             "scrub_errors",
             "tags",
-        ]
+        )
 
 
 class ZFSPoolHealthFilterForm(NetBoxModelFilterSetForm):
@@ -362,7 +363,7 @@ class ZFSPoolHealthReadingForm(NetBoxModelForm):
 
     class Meta:
         model = ZFSPoolHealthReading
-        fields = [
+        fields = (
             "pool",
             "captured_at",
             "health",
@@ -376,7 +377,7 @@ class ZFSPoolHealthReadingForm(NetBoxModelForm):
             "scrub_end",
             "scrub_errors",
             "tags",
-        ]
+        )
 
 
 class ZFSPoolHealthReadingFilterForm(NetBoxModelFilterSetForm):
@@ -404,7 +405,7 @@ class ZFSVdevMemberHealthForm(NetBoxModelForm):
 
     class Meta:
         model = ZFSVdevMemberHealth
-        fields = [
+        fields = (
             "member",
             "captured_at",
             "state",
@@ -413,7 +414,7 @@ class ZFSVdevMemberHealthForm(NetBoxModelForm):
             "checksum_errors",
             "slow_ios",
             "tags",
-        ]
+        )
 
 
 class ZFSVdevMemberHealthFilterForm(NetBoxModelFilterSetForm):
@@ -443,7 +444,7 @@ class ZFSVdevMemberHealthReadingForm(NetBoxModelForm):
 
     class Meta:
         model = ZFSVdevMemberHealthReading
-        fields = [
+        fields = (
             "member",
             "captured_at",
             "state",
@@ -452,7 +453,7 @@ class ZFSVdevMemberHealthReadingForm(NetBoxModelForm):
             "checksum_errors",
             "slow_ios",
             "tags",
-        ]
+        )
 
 
 class ZFSVdevMemberHealthReadingFilterForm(NetBoxModelFilterSetForm):

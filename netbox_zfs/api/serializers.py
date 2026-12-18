@@ -3,6 +3,7 @@ from dcim.api.serializers import DeviceSerializer
 from netbox.api.serializers import NetBoxModelSerializer
 from netbox_fs.api.serializers import PartitionSerializer
 from rest_framework import serializers
+
 from ..models import (
     ZFSDataset,
     ZFSPool,
@@ -22,7 +23,7 @@ class ZFSPoolSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = ZFSPool
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -38,8 +39,8 @@ class ZFSPoolSerializer(NetBoxModelSerializer):
             "custom_fields",
             "created",
             "last_updated",
-        ]
-        brief_fields = ["id", "url", "display", "name", "pool_guid"]
+        )
+        brief_fields = ("id", "url", "display", "name", "pool_guid")
 
 
 class ZFSVdevSerializer(NetBoxModelSerializer):
@@ -48,7 +49,7 @@ class ZFSVdevSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = ZFSVdev
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -61,8 +62,8 @@ class ZFSVdevSerializer(NetBoxModelSerializer):
             "custom_fields",
             "created",
             "last_updated",
-        ]
-        brief_fields = ["id", "url", "display", "pool", "vdev_class", "redundancy"]
+        )
+        brief_fields = ("id", "url", "display", "pool", "vdev_class", "redundancy")
 
 
 class ZFSVdevMemberSerializer(NetBoxModelSerializer):
@@ -72,7 +73,7 @@ class ZFSVdevMemberSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = ZFSVdevMember
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -84,8 +85,8 @@ class ZFSVdevMemberSerializer(NetBoxModelSerializer):
             "custom_fields",
             "created",
             "last_updated",
-        ]
-        brief_fields = ["id", "url", "display", "vdev", "partition"]
+        )
+        brief_fields = ("id", "url", "display", "vdev", "partition")
 
 
 class ZFSDatasetSerializer(NetBoxModelSerializer):
@@ -95,7 +96,7 @@ class ZFSDatasetSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = ZFSDataset
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -159,8 +160,8 @@ class ZFSDatasetSerializer(NetBoxModelSerializer):
             "custom_fields",
             "created",
             "last_updated",
-        ]
-        brief_fields = ["id", "url", "display", "name"]
+        )
+        brief_fields = ("id", "url", "display", "name")
 
 
 class ZFSVolumeSerializer(NetBoxModelSerializer):
@@ -170,7 +171,7 @@ class ZFSVolumeSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = ZFSVolume
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -208,8 +209,8 @@ class ZFSVolumeSerializer(NetBoxModelSerializer):
             "custom_fields",
             "created",
             "last_updated",
-        ]
-        brief_fields = ["id", "url", "display", "name", "volsize"]
+        )
+        brief_fields = ("id", "url", "display", "name", "volsize")
 
 
 class ZFSPoolHealthSerializer(NetBoxModelSerializer):
@@ -218,7 +219,7 @@ class ZFSPoolHealthSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = ZFSPoolHealth
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -238,8 +239,8 @@ class ZFSPoolHealthSerializer(NetBoxModelSerializer):
             "custom_fields",
             "created",
             "last_updated",
-        ]
-        brief_fields = ["id", "url", "display", "pool", "captured_at", "health"]
+        )
+        brief_fields = ("id", "url", "display", "pool", "captured_at", "health")
 
 
 class ZFSPoolHealthReadingSerializer(NetBoxModelSerializer):
@@ -248,7 +249,7 @@ class ZFSPoolHealthReadingSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = ZFSPoolHealthReading
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -268,8 +269,8 @@ class ZFSPoolHealthReadingSerializer(NetBoxModelSerializer):
             "custom_fields",
             "created",
             "last_updated",
-        ]
-        brief_fields = ["id", "url", "display", "pool", "captured_at", "health"]
+        )
+        brief_fields = ("id", "url", "display", "pool", "captured_at", "health")
 
 
 class ZFSVdevMemberHealthSerializer(NetBoxModelSerializer):
@@ -278,7 +279,7 @@ class ZFSVdevMemberHealthSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = ZFSVdevMemberHealth
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -293,8 +294,8 @@ class ZFSVdevMemberHealthSerializer(NetBoxModelSerializer):
             "custom_fields",
             "created",
             "last_updated",
-        ]
-        brief_fields = ["id", "url", "display", "member", "captured_at", "state"]
+        )
+        brief_fields = ("id", "url", "display", "member", "captured_at", "state")
 
 
 class ZFSVdevMemberHealthReadingSerializer(NetBoxModelSerializer):
@@ -303,7 +304,7 @@ class ZFSVdevMemberHealthReadingSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = ZFSVdevMemberHealthReading
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -318,5 +319,5 @@ class ZFSVdevMemberHealthReadingSerializer(NetBoxModelSerializer):
             "custom_fields",
             "created",
             "last_updated",
-        ]
-        brief_fields = ["id", "url", "display", "member", "captured_at", "state"]
+        )
+        brief_fields = ("id", "url", "display", "member", "captured_at", "state")

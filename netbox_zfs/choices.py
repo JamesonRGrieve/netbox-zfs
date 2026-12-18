@@ -14,14 +14,14 @@ class VdevClassChoices(ChoiceSet):
     SPARE = "spare"
     SPECIAL = "special"
     DEDUP = "dedup"
-    CHOICES = [
+    CHOICES = (
         (DATA, "Data", "blue"),
         (LOG, "Log (SLOG)", "cyan"),
         (CACHE, "Cache (L2ARC)", "teal"),
         (SPARE, "Spare", "yellow"),
         (SPECIAL, "Special", "purple"),
         (DEDUP, "Dedup", "orange"),
-    ]
+    )
 
 
 class VdevRedundancyChoices(ChoiceSet):
@@ -35,7 +35,7 @@ class VdevRedundancyChoices(ChoiceSet):
     DRAID1 = "draid1"
     DRAID2 = "draid2"
     DRAID3 = "draid3"
-    CHOICES = [
+    CHOICES = (
         (STRIPE, "Stripe (single / no redundancy)"),
         (MIRROR, "Mirror"),
         (RAIDZ1, "RAIDZ1"),
@@ -44,7 +44,7 @@ class VdevRedundancyChoices(ChoiceSet):
         (DRAID1, "dRAID1"),
         (DRAID2, "dRAID2"),
         (DRAID3, "dRAID3"),
-    ]
+    )
 
 
 class DeviceLinkTypeChoices(ChoiceSet):
@@ -55,13 +55,13 @@ class DeviceLinkTypeChoices(ChoiceSet):
     BY_PATH = "by-path"
     BY_VDEV = "by-vdev"
     DEV = "dev"
-    CHOICES = [
+    CHOICES = (
         (BY_ID, "/dev/disk/by-id"),
         (BY_PARTUUID, "/dev/disk/by-partuuid"),
         (BY_PATH, "/dev/disk/by-path"),
         (BY_VDEV, "/dev/disk/by-vdev"),
         (DEV, "/dev (kernel name)"),
-    ]
+    )
 
 
 class ZFSOnOffChoices(ChoiceSet):
@@ -69,7 +69,7 @@ class ZFSOnOffChoices(ChoiceSet):
 
     ON = "on"
     OFF = "off"
-    CHOICES = [(ON, "On"), (OFF, "Off")]
+    CHOICES = ((ON, "On"), (OFF, "Off"))
 
 
 class ZFSCompressionChoices(ChoiceSet):
@@ -80,7 +80,7 @@ class ZFSCompressionChoices(ChoiceSet):
     GZIP = "gzip"
     ZLE = "zle"
     LZJB = "lzjb"
-    CHOICES = [
+    CHOICES = (
         (OFF, "off"),
         (ON, "on"),
         (LZ4, "lz4"),
@@ -88,21 +88,21 @@ class ZFSCompressionChoices(ChoiceSet):
         (GZIP, "gzip"),
         (ZLE, "zle"),
         (LZJB, "lzjb"),
-    ]
+    )
 
 
 class ZFSDedupChoices(ChoiceSet):
     OFF = "off"
     ON = "on"
     VERIFY = "verify"
-    CHOICES = [(OFF, "off"), (ON, "on"), (VERIFY, "verify")]
+    CHOICES = ((OFF, "off"), (ON, "on"), (VERIFY, "verify"))
 
 
 class ZFSCanmountChoices(ChoiceSet):
     ON = "on"
     OFF = "off"
     NOAUTO = "noauto"
-    CHOICES = [(ON, "on"), (OFF, "off"), (NOAUTO, "noauto")]
+    CHOICES = ((ON, "on"), (OFF, "off"), (NOAUTO, "noauto"))
 
 
 class ZFSEncryptionChoices(ChoiceSet):
@@ -114,7 +114,7 @@ class ZFSEncryptionChoices(ChoiceSet):
     AES_256_CCM = "aes-256-ccm"
     AES_192_CCM = "aes-192-ccm"
     AES_128_CCM = "aes-128-ccm"
-    CHOICES = [
+    CHOICES = (
         (OFF, "off"),
         (ON, "on (default)"),
         (AES_256_GCM, "aes-256-gcm"),
@@ -123,18 +123,18 @@ class ZFSEncryptionChoices(ChoiceSet):
         (AES_256_CCM, "aes-256-ccm"),
         (AES_192_CCM, "aes-192-ccm"),
         (AES_128_CCM, "aes-128-ccm"),
-    ]
+    )
 
 
 class ZFSKeyformatChoices(ChoiceSet):
     PASSPHRASE = "passphrase"
     RAW = "raw"
     HEX = "hex"
-    CHOICES = [(PASSPHRASE, "passphrase"), (RAW, "raw"), (HEX, "hex")]
+    CHOICES = ((PASSPHRASE, "passphrase"), (RAW, "raw"), (HEX, "hex"))
 
 
 class ZFSChecksumChoices(ChoiceSet):
-    CHOICES = [
+    CHOICES = (
         ("on", "on"),
         ("off", "off"),
         ("fletcher2", "fletcher2"),
@@ -145,64 +145,64 @@ class ZFSChecksumChoices(ChoiceSet):
         ("skein", "skein"),
         ("edonr", "edonr"),
         ("blake3", "blake3"),
-    ]
+    )
 
 
 class ZFSXattrChoices(ChoiceSet):
     """`xattr` storage style. `sa` = system-attribute (preferred on Linux); `dir` = `on`."""
 
-    CHOICES = [("on", "on"), ("off", "off"), ("sa", "sa"), ("dir", "dir")]
+    CHOICES = (("on", "on"), ("off", "off"), ("sa", "sa"), ("dir", "dir"))
 
 
 class ZFSAclTypeChoices(ChoiceSet):
-    CHOICES = [("off", "off"), ("nfsv4", "nfsv4"), ("posix", "posix")]
+    CHOICES = (("off", "off"), ("nfsv4", "nfsv4"), ("posix", "posix"))
 
 
 class ZFSAclInheritChoices(ChoiceSet):
-    CHOICES = [
+    CHOICES = (
         ("discard", "discard"),
         ("noallow", "noallow"),
         ("restricted", "restricted"),
         ("passthrough", "passthrough"),
         ("passthrough-x", "passthrough-x"),
-    ]
+    )
 
 
 class ZFSAclModeChoices(ChoiceSet):
-    CHOICES = [
+    CHOICES = (
         ("discard", "discard"),
         ("groupmask", "groupmask"),
         ("passthrough", "passthrough"),
         ("restricted", "restricted"),
-    ]
+    )
 
 
 class ZFSSyncChoices(ChoiceSet):
-    CHOICES = [("standard", "standard"), ("always", "always"), ("disabled", "disabled")]
+    CHOICES = (("standard", "standard"), ("always", "always"), ("disabled", "disabled"))
 
 
 class ZFSLogbiasChoices(ChoiceSet):
-    CHOICES = [("latency", "latency"), ("throughput", "throughput")]
+    CHOICES = (("latency", "latency"), ("throughput", "throughput"))
 
 
 class ZFSSnapdirChoices(ChoiceSet):
     """`snapdir` (filesystem) and `snapdev` (volume) share the hidden/visible tokens."""
 
-    CHOICES = [("hidden", "hidden"), ("visible", "visible")]
+    CHOICES = (("hidden", "hidden"), ("visible", "visible"))
 
 
 class ZFSCacheChoices(ChoiceSet):
     """`primarycache` / `secondarycache` (ARC / L2ARC) caching policy."""
 
-    CHOICES = [("all", "all"), ("none", "none"), ("metadata", "metadata")]
+    CHOICES = (("all", "all"), ("none", "none"), ("metadata", "metadata"))
 
 
 class ZFSRedundantMetadataChoices(ChoiceSet):
-    CHOICES = [("all", "all"), ("most", "most"), ("some", "some"), ("none", "none")]
+    CHOICES = (("all", "all"), ("most", "most"), ("some", "some"), ("none", "none"))
 
 
 class ZFSDnodeSizeChoices(ChoiceSet):
-    CHOICES = [
+    CHOICES = (
         ("legacy", "legacy"),
         ("auto", "auto"),
         ("1k", "1k"),
@@ -210,35 +210,35 @@ class ZFSDnodeSizeChoices(ChoiceSet):
         ("4k", "4k"),
         ("8k", "8k"),
         ("16k", "16k"),
-    ]
+    )
 
 
 class ZFSCasesensitivityChoices(ChoiceSet):
     """Create-time only; immutable afterwards."""
 
-    CHOICES = [("sensitive", "sensitive"), ("insensitive", "insensitive"), ("mixed", "mixed")]
+    CHOICES = (("sensitive", "sensitive"), ("insensitive", "insensitive"), ("mixed", "mixed"))
 
 
 class ZFSNormalizationChoices(ChoiceSet):
     """Create-time only; immutable afterwards."""
 
-    CHOICES = [
+    CHOICES = (
         ("none", "none"),
         ("formC", "formC"),
         ("formD", "formD"),
         ("formKC", "formKC"),
         ("formKD", "formKD"),
-    ]
+    )
 
 
 class ZFSVolModeChoices(ChoiceSet):
-    CHOICES = [
+    CHOICES = (
         ("default", "default"),
         ("full", "full"),
         ("geom", "geom"),
         ("dev", "dev"),
         ("none", "none"),
-    ]
+    )
 
 
 class ZFSHealthChoices(ChoiceSet):
@@ -255,7 +255,7 @@ class ZFSHealthChoices(ChoiceSet):
     AVAIL = "AVAIL"
     INUSE = "INUSE"
     CODES = (ONLINE, DEGRADED, FAULTED, OFFLINE, UNAVAIL, REMOVED, SUSPENDED, AVAIL, INUSE)
-    CHOICES = [
+    CHOICES = (
         (ONLINE, "Online", "green"),
         (DEGRADED, "Degraded", "orange"),
         (FAULTED, "Faulted", "red"),
@@ -265,7 +265,7 @@ class ZFSHealthChoices(ChoiceSet):
         (SUSPENDED, "Suspended", "red"),
         (AVAIL, "Available (spare)", "blue"),
         (INUSE, "In use (spare)", "orange"),
-    ]
+    )
 
 
 class ZFSScanStateChoices(ChoiceSet):
@@ -277,9 +277,9 @@ class ZFSScanStateChoices(ChoiceSet):
     FINISHED = "FINISHED"
     CANCELED = "CANCELED"
     CODES = (NONE, SCANNING, FINISHED, CANCELED)
-    CHOICES = [
+    CHOICES = (
         (NONE, "Never", "gray"),
         (SCANNING, "In progress", "blue"),
         (FINISHED, "Finished", "green"),
         (CANCELED, "Canceled", "orange"),
-    ]
+    )
