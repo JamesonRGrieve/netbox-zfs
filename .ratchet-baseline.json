@@ -1,7 +1,7 @@
 {
     "python_type_errors": 927,
     "python_test_type_errors": 850,
-    "python_type_completeness": 15.5722,
+    "python_type_completeness": 15.6514,
     "python_dead_code": 2,
     "ruff_findings": 110,
     "suppressions": 1,
