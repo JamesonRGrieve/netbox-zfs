@@ -24,7 +24,7 @@ class NetBoxZFSConfig(PluginConfig):
     base_url = "zfs"
     min_version = "4.6.0"
     max_version = "4.6.99"
-    required_plugins = ("netbox_fs",)
+    required_plugins: tuple[str, ...] = ("netbox_fs",)
 
     def ready(self):
         super().ready()
