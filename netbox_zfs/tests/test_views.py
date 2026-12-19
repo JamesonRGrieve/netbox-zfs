@@ -59,6 +59,20 @@ class ZFSViewsTest(_TestCase):
         _mgr(ZFSPoolHealth).filter(pk=health.pk).update(size_bytes=1024)
         self.assertContains(self.client.get(health.get_absolute_url()), "1.0\xa0KB")
 
+    def test_pool_page_without_a_capture_time(self) -> None:
+        health = self.objects["zfspoolhealth"]
+        _mgr(ZFSPoolHealth).filter(pk=health.pk).update(captured_at=None)
+        resp = self.client.get(self.objects["zfspool"].get_absolute_url())
+        self.assertContains(resp, f"{health}</a>")
+        self.assertNotContains(resp, ">None</a>")
+
+    def test_titles(self) -> None:
+        taken: Any = import_module("netbox_zfs.tests.test_health").T1
+        for name in ("zfspoolhealthreading", "zfsvdevmemberhealthreading"):
+            with self.subTest(model=name):
+                self.assertTrue(str(self.objects[name]).endswith(f" @ {taken.astimezone():%Y-%m-%d %H:%M}"))
+        self.assertContains(self.client.get(_reverse("plugins:netbox_zfs:zfsvolume_list")), "ZFS Volumes (zvols)")
+
     def setUp(self) -> None:
         self.client.force_login(self.user)
 

@@ -2,7 +2,7 @@
 """ZFS topology model: pools, vdevs, vdev members (which reference netbox-fs partitions), and the
 dataset/zvol namespace. Designed *intent* lives here; live pool health is reconciler output."""
 
-from typing import ClassVar
+from typing import Any, ClassVar
 
 from django.db import models
 from django.urls import reverse
@@ -81,6 +81,11 @@ INHERITABLE_PROPERTIES = frozenset(
         "filesystem_limit",
     }
 )
+
+
+def reading_time(captured_at: Any) -> str:
+    """``captured_at`` as a title shows it: to the minute, in the server's time zone."""
+    return f"{captured_at.astimezone():%Y-%m-%d %H:%M}"
 
 
 class ZFSPool(NetBoxModel):
@@ -360,6 +365,7 @@ class ZFSVolume(NetBoxModel):
     class Meta:
         ordering: ClassVar[list[str]] = ["pool", "name"]
         verbose_name = "ZFS Volume (zvol)"
+        verbose_name_plural = "ZFS Volumes (zvols)"
         constraints = (models.UniqueConstraint(fields=["pool", "name"], name="netbox_zfs_volume_unique_pool_name"),)
 
     def __str__(self):
@@ -479,7 +485,7 @@ class ZFSPoolHealthReading(PoolHealthMetrics):
         )
 
     def __str__(self):
-        return f"Health: {self.pool} @ {self.captured_at.isoformat()}"
+        return f"Health: {self.pool} @ {reading_time(self.captured_at)}"
 
     def get_absolute_url(self):
         return reverse("plugins:netbox_zfs:zfspoolhealthreading", args=[self.pk])
@@ -528,7 +534,7 @@ class ZFSVdevMemberHealthReading(MemberHealthMetrics):
         )
 
     def __str__(self):
-        return f"Health: {self.member} @ {self.captured_at.isoformat()}"
+        return f"Health: {self.member} @ {reading_time(self.captured_at)}"
 
     def get_absolute_url(self):
         return reverse("plugins:netbox_zfs:zfsvdevmemberhealthreading", args=[self.pk])
