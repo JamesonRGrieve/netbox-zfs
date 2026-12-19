@@ -42,7 +42,7 @@ class ZFSViewsTest(_TestCase):
             "zfsvdev": member.vdev,
             "zfsvdevmember": member,
             "zfsdataset": _mgr(ZFSDataset).create(pool=pool, name="data"),
-            "zfsvolume": _mgr(ZFSVolume).create(pool=pool, name="vol", volsize=1073741824),
+            "zfsvolume": _mgr(ZFSVolume).create(pool=pool, name="vol", volsize="1G"),
             "zfspoolhealth": pool_health,
             "zfspoolhealthreading": pool_health.readings.get(),
             "zfsvdevmemberhealth": member_health,
