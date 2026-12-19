@@ -2,6 +2,8 @@
 """ZFS topology model: pools, vdevs, vdev members (which reference netbox-fs partitions), and the
 dataset/zvol namespace. Designed *intent* lives here; live pool health is reconciler output."""
 
+from typing import ClassVar
+
 from django.db import models
 from django.urls import reverse
 from netbox.models import NetBoxModel
@@ -116,7 +118,7 @@ class ZFSPool(NetBoxModel):
     )
 
     class Meta:
-        ordering = ("name",)
+        ordering: ClassVar[list[str]] = ["name"]
         verbose_name = "ZFS Pool"
 
     def __str__(self):
@@ -147,7 +149,7 @@ class ZFSVdev(NetBoxModel):
     )
 
     class Meta:
-        ordering = ("pool", "vdev_class", "index")
+        ordering: ClassVar[list[str]] = ["pool", "vdev_class", "index"]
         verbose_name = "ZFS Vdev"
         constraints = (
             models.UniqueConstraint(
@@ -188,7 +190,7 @@ class ZFSVdevMember(NetBoxModel):
     )
 
     class Meta:
-        ordering = ("vdev", "partition")
+        ordering: ClassVar[list[str]] = ["vdev", "partition"]
         verbose_name = "ZFS Vdev Member"
         constraints = (models.UniqueConstraint(fields=["vdev", "partition"], name="netbox_zfs_vdevmember_unique"),)
 
@@ -272,7 +274,7 @@ class ZFSDataset(NetBoxModel):
     )
 
     class Meta:
-        ordering = ("pool", "name")
+        ordering: ClassVar[list[str]] = ["pool", "name"]
         verbose_name = "ZFS Dataset"
         constraints = (models.UniqueConstraint(fields=["pool", "name"], name="netbox_zfs_dataset_unique_pool_name"),)
 
@@ -356,7 +358,7 @@ class ZFSVolume(NetBoxModel):
     )
 
     class Meta:
-        ordering = ("pool", "name")
+        ordering: ClassVar[list[str]] = ["pool", "name"]
         verbose_name = "ZFS Volume (zvol)"
         constraints = (models.UniqueConstraint(fields=["pool", "name"], name="netbox_zfs_volume_unique_pool_name"),)
 
@@ -441,7 +443,7 @@ class ZFSPoolHealth(PoolHealthMetrics):
     captured_at = models.DateTimeField(null=True, blank=True, help_text="When `zpool status` was read.")
 
     class Meta:
-        ordering = ("pool",)
+        ordering: ClassVar[list[str]] = ["pool"]
         verbose_name = "ZFS Pool Health"
         verbose_name_plural = "ZFS Pool Health"
 
@@ -470,7 +472,7 @@ class ZFSPoolHealthReading(PoolHealthMetrics):
     captured_at = models.DateTimeField()
 
     class Meta:
-        ordering = ("pool", "-captured_at")
+        ordering: ClassVar[list[str]] = ["pool", "-captured_at"]
         verbose_name = "ZFS Pool Health Reading"
         constraints = (
             models.UniqueConstraint(fields=["pool", "captured_at"], name="netbox_zfs_poolhealthreading_unique"),
@@ -490,7 +492,7 @@ class ZFSVdevMemberHealth(MemberHealthMetrics):
     captured_at = models.DateTimeField(null=True, blank=True, help_text="When `zpool status` was read.")
 
     class Meta:
-        ordering = ("member",)
+        ordering: ClassVar[list[str]] = ["member"]
         verbose_name = "ZFS Vdev Member Health"
         verbose_name_plural = "ZFS Vdev Member Health"
 
@@ -519,7 +521,7 @@ class ZFSVdevMemberHealthReading(MemberHealthMetrics):
     captured_at = models.DateTimeField()
 
     class Meta:
-        ordering = ("member", "-captured_at")
+        ordering: ClassVar[list[str]] = ["member", "-captured_at"]
         verbose_name = "ZFS Vdev Member Health Reading"
         constraints = (
             models.UniqueConstraint(fields=["member", "captured_at"], name="netbox_zfs_memberhealthreading_unique"),
