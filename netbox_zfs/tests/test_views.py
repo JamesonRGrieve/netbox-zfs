@@ -31,9 +31,7 @@ class ZFSViewsTest(_TestCase):
         cls.user = users_mod.User.objects.create_superuser("zfs-viewer", "viewer@example.com", "pass")
         health: Any = import_module("netbox_zfs.tests.test_health")
         pool, (member, _) = health.topology()
-        pool_health = _mgr(ZFSPoolHealth).create(
-            pool=pool, health="ONLINE", capacity_percent=93, captured_at=health.T1
-        )
+        pool_health = _mgr(ZFSPoolHealth).create(pool=pool, health="ONLINE", capacity_percent=93, captured_at=health.T1)
         member_health = _mgr(ZFSVdevMemberHealth).create(
             member=member, state="ONLINE", checksum_errors=3, captured_at=health.T1
         )
