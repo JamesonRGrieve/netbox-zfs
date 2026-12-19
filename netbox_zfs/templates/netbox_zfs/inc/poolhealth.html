@@ -4,9 +4,9 @@
   <table class="table table-hover attr-table">
     <tr><th scope="row">Pool</th><td>{{ object.pool|linkify }}</td></tr>
     <tr><th scope="row">Health</th><td>{% badge object.get_health_display bg_color=object.get_health_color %}</td></tr>
-    <tr><th scope="row">Size</th><td>{{ object.size_bytes|filesizeformat }}</td></tr>
-    <tr><th scope="row">Allocated</th><td>{{ object.allocated_bytes|filesizeformat }} ({{ object.capacity_percent|placeholder }} %)</td></tr>
-    <tr><th scope="row">Free</th><td>{{ object.free_bytes|filesizeformat }}</td></tr>
+    <tr><th scope="row">Size</th><td>{% if object.size_bytes is not None %}{{ object.size_bytes|filesizeformat }}{% else %}{{ ''|placeholder }}{% endif %}</td></tr>
+    <tr><th scope="row">Allocated</th><td>{% if object.allocated_bytes is not None %}{{ object.allocated_bytes|filesizeformat }}{% else %}{{ ''|placeholder }}{% endif %} ({{ object.capacity_percent|placeholder }} %)</td></tr>
+    <tr><th scope="row">Free</th><td>{% if object.free_bytes is not None %}{{ object.free_bytes|filesizeformat }}{% else %}{{ ''|placeholder }}{% endif %}</td></tr>
     <tr><th scope="row">Fragmentation</th><td>{% if object.fragmentation_percent is not None %}{{ object.fragmentation_percent }} %{% else %}{{ ''|placeholder }}{% endif %}</td></tr>
     <tr><th scope="row">Data errors</th><td>{{ object.data_errors|placeholder }}</td></tr>
     <tr><th scope="row">Last scrub</th><td>{{ object.get_scrub_state_display|placeholder }}{% if object.scrub_end %}, ended {{ object.scrub_end }}{% endif %}</td></tr>

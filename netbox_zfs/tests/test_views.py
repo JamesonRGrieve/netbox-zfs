@@ -53,6 +53,12 @@ class ZFSViewsTest(_TestCase):
                 resp = self.client.get(self.objects[name].get_absolute_url())
                 self.assertEqual(resp.context["readings_count"], 1)
 
+    def test_unset_sizes_are_not_zero_bytes(self) -> None:
+        health = self.objects["zfspoolhealth"]
+        self.assertNotContains(self.client.get(health.get_absolute_url()), "0\xa0bytes")
+        _mgr(ZFSPoolHealth).filter(pk=health.pk).update(size_bytes=1024)
+        self.assertContains(self.client.get(health.get_absolute_url()), "1.0\xa0KB")
+
     def setUp(self) -> None:
         self.client.force_login(self.user)
 
