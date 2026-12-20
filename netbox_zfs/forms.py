@@ -27,42 +27,44 @@ from .models import (
 class ZFSPoolForm(NetBoxModelForm):
     host: DynamicModelChoiceField = DynamicModelChoiceField(queryset=Device.objects.all(), required=False)
 
-    fieldsets = (
+    fieldsets: tuple[FieldSet, ...] = (
         FieldSet("name", "pool_guid", "host", "comment", name="Pool"),
         FieldSet("ashift", "autotrim", "autoexpand", name="Properties"),
     )
 
     class Meta:
         model = ZFSPool
-        fields = ("name", "pool_guid", "host", "ashift", "autotrim", "autoexpand", "comment", "tags")
+        fields: tuple[str, ...] = ("name", "pool_guid", "host", "ashift", "autotrim", "autoexpand", "comment", "tags")
 
 
 class ZFSVdevForm(NetBoxModelForm):
     pool: DynamicModelChoiceField = DynamicModelChoiceField(queryset=ZFSPool.objects.all())
 
-    fieldsets = (FieldSet("pool", "vdev_class", "redundancy", "index", "draid_config", name="Vdev"),)
+    fieldsets: tuple[FieldSet, ...] = (
+        FieldSet("pool", "vdev_class", "redundancy", "index", "draid_config", name="Vdev"),
+    )
 
     class Meta:
         model = ZFSVdev
-        fields = ("pool", "vdev_class", "redundancy", "index", "draid_config", "tags")
+        fields: tuple[str, ...] = ("pool", "vdev_class", "redundancy", "index", "draid_config", "tags")
 
 
 class ZFSVdevMemberForm(NetBoxModelForm):
     vdev: DynamicModelChoiceField = DynamicModelChoiceField(queryset=ZFSVdev.objects.all())
     partition: DynamicModelChoiceField = DynamicModelChoiceField(queryset=Partition.objects.all())
 
-    fieldsets = (FieldSet("vdev", "partition", "device_link_type", "whole_disk", name="Member"),)
+    fieldsets: tuple[FieldSet, ...] = (FieldSet("vdev", "partition", "device_link_type", "whole_disk", name="Member"),)
 
     class Meta:
         model = ZFSVdevMember
-        fields = ("vdev", "partition", "device_link_type", "whole_disk", "tags")
+        fields: tuple[str, ...] = ("vdev", "partition", "device_link_type", "whole_disk", "tags")
 
 
 class ZFSDatasetForm(NetBoxModelForm):
     pool: DynamicModelChoiceField = DynamicModelChoiceField(queryset=ZFSPool.objects.all())
     parent: DynamicModelChoiceField = DynamicModelChoiceField(queryset=ZFSDataset.objects.all(), required=False)
 
-    fieldsets = (
+    fieldsets: tuple[FieldSet, ...] = (
         FieldSet("pool", "parent", "name", name="Dataset"),
         FieldSet(
             "recordsize",
@@ -128,7 +130,7 @@ class ZFSDatasetForm(NetBoxModelForm):
 
     class Meta:
         model = ZFSDataset
-        fields = (
+        fields: tuple[str, ...] = (
             "pool",
             "parent",
             "name",
@@ -193,7 +195,7 @@ class ZFSVolumeForm(NetBoxModelForm):
     pool: DynamicModelChoiceField = DynamicModelChoiceField(queryset=ZFSPool.objects.all())
     parent: DynamicModelChoiceField = DynamicModelChoiceField(queryset=ZFSDataset.objects.all(), required=False)
 
-    fieldsets = (
+    fieldsets: tuple[FieldSet, ...] = (
         FieldSet("pool", "parent", "name", "volsize", "volblocksize", "volmode", "snapdev", name="Volume"),
         FieldSet(
             "compression",
@@ -223,7 +225,7 @@ class ZFSVolumeForm(NetBoxModelForm):
 
     class Meta:
         model = ZFSVolume
-        fields = (
+        fields: tuple[str, ...] = (
             "pool",
             "parent",
             "name",
@@ -312,7 +314,7 @@ class ZFSVolumeFilterForm(NetBoxModelFilterSetForm):
 class ZFSPoolHealthForm(NetBoxModelForm):
     pool: DynamicModelChoiceField = DynamicModelChoiceField(queryset=ZFSPool.objects.all())
 
-    fieldsets = (
+    fieldsets: tuple[FieldSet, ...] = (
         FieldSet(
             "pool",
             "captured_at",
@@ -332,7 +334,7 @@ class ZFSPoolHealthForm(NetBoxModelForm):
 
     class Meta:
         model = ZFSPoolHealth
-        fields = (
+        fields: tuple[str, ...] = (
             "pool",
             "captured_at",
             "health",
@@ -361,7 +363,7 @@ class ZFSPoolHealthFilterForm(NetBoxModelFilterSetForm):
 class ZFSPoolHealthReadingForm(NetBoxModelForm):
     pool: DynamicModelChoiceField = DynamicModelChoiceField(queryset=ZFSPool.objects.all())
 
-    fieldsets = (
+    fieldsets: tuple[FieldSet, ...] = (
         FieldSet(
             "pool",
             "captured_at",
@@ -381,7 +383,7 @@ class ZFSPoolHealthReadingForm(NetBoxModelForm):
 
     class Meta:
         model = ZFSPoolHealthReading
-        fields = (
+        fields: tuple[str, ...] = (
             "pool",
             "captured_at",
             "health",
@@ -410,7 +412,7 @@ class ZFSPoolHealthReadingFilterForm(NetBoxModelFilterSetForm):
 class ZFSVdevMemberHealthForm(NetBoxModelForm):
     member: DynamicModelChoiceField = DynamicModelChoiceField(queryset=ZFSVdevMember.objects.all())
 
-    fieldsets = (
+    fieldsets: tuple[FieldSet, ...] = (
         FieldSet(
             "member",
             "captured_at",
@@ -425,7 +427,7 @@ class ZFSVdevMemberHealthForm(NetBoxModelForm):
 
     class Meta:
         model = ZFSVdevMemberHealth
-        fields = (
+        fields: tuple[str, ...] = (
             "member",
             "captured_at",
             "state",
@@ -449,7 +451,7 @@ class ZFSVdevMemberHealthFilterForm(NetBoxModelFilterSetForm):
 class ZFSVdevMemberHealthReadingForm(NetBoxModelForm):
     member: DynamicModelChoiceField = DynamicModelChoiceField(queryset=ZFSVdevMember.objects.all())
 
-    fieldsets = (
+    fieldsets: tuple[FieldSet, ...] = (
         FieldSet(
             "member",
             "captured_at",
@@ -464,7 +466,7 @@ class ZFSVdevMemberHealthReadingForm(NetBoxModelForm):
 
     class Meta:
         model = ZFSVdevMemberHealthReading
-        fields = (
+        fields: tuple[str, ...] = (
             "member",
             "captured_at",
             "state",

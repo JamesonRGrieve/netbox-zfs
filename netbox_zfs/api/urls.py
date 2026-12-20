@@ -5,7 +5,7 @@ from . import views
 
 app_name = "netbox_zfs"
 
-router = NetBoxRouter()
+router: NetBoxRouter = NetBoxRouter()
 router.register("pools", views.ZFSPoolViewSet)
 router.register("vdevs", views.ZFSVdevViewSet)
 router.register("vdev-members", views.ZFSVdevMemberViewSet)

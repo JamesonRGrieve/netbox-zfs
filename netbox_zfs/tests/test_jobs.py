@@ -9,7 +9,7 @@ import os
 import threading
 from base64 import b64encode
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from typing import Any, ClassVar
+from typing import Any, ClassVar, cast
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlparse
 
@@ -26,16 +26,18 @@ ENV_PREFIX = "NETBOX_ZFS_OPENOBSERVE_"
 
 
 class _Handler(BaseHTTPRequestHandler):
-    server: _Server
+    @property
+    def oo(self) -> _Server:
+        return cast("_Server", self.server)
 
     def do_GET(self) -> None:
         parsed = urlparse(self.path)
         query = parse_qs(parsed.query)["query"][0]
-        self.server.requests.append((parsed.path, query, self.headers.get("Authorization", "")))
-        if self.server.failing:
+        self.oo.requests.append((parsed.path, query, self.headers.get("Authorization", "")))
+        if self.oo.failing:
             body: dict[str, Any] = {"status": "error", "error": "boom"}
         else:
-            body = {"status": "success", "data": {"result": self.server.payload.get(query, [])}}
+            body = {"status": "success", "data": {"result": self.oo.payload.get(query, [])}}
         raw = json.dumps(body).encode()
         self.send_response(200)
         self.send_header("Content-Type", "application/json")

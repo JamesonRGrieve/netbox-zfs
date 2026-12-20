@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from typing import ClassVar
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
 
 import django_tables2 as tables
 from netbox.tables import NetBoxTable, columns
@@ -16,6 +18,9 @@ from .models import (
     ZFSVolume,
 )
 
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
 
 class ZFSPoolTable(NetBoxTable):
     name = tables.Column(linkify=True)
@@ -24,7 +29,7 @@ class ZFSPoolTable(NetBoxTable):
 
     class Meta(NetBoxTable.Meta):
         model = ZFSPool
-        fields: ClassVar[tuple[str, ...]] = (
+        fields: Sequence[str] = (
             "pk",
             "id",
             "name",
@@ -38,7 +43,7 @@ class ZFSPoolTable(NetBoxTable):
             "created",
             "last_updated",
         )
-        default_columns: ClassVar[tuple[str, ...]] = ("name", "host", "pool_guid", "ashift")
+        default_columns: Sequence[str] = ("name", "host", "pool_guid", "ashift")
 
 
 class ZFSVdevTable(NetBoxTable):
@@ -48,7 +53,7 @@ class ZFSVdevTable(NetBoxTable):
 
     class Meta(NetBoxTable.Meta):
         model = ZFSVdev
-        fields: ClassVar[tuple[str, ...]] = (
+        fields: Sequence[str] = (
             "pk",
             "id",
             "pool",
@@ -59,7 +64,7 @@ class ZFSVdevTable(NetBoxTable):
             "created",
             "last_updated",
         )
-        default_columns: ClassVar[tuple[str, ...]] = ("pool", "vdev_class", "redundancy", "index")
+        default_columns: Sequence[str] = ("pool", "vdev_class", "redundancy", "index")
 
 
 class ZFSVdevMemberTable(NetBoxTable):
@@ -69,7 +74,7 @@ class ZFSVdevMemberTable(NetBoxTable):
 
     class Meta(NetBoxTable.Meta):
         model = ZFSVdevMember
-        fields: ClassVar[tuple[str, ...]] = (
+        fields: Sequence[str] = (
             "pk",
             "id",
             "vdev",
@@ -80,7 +85,7 @@ class ZFSVdevMemberTable(NetBoxTable):
             "created",
             "last_updated",
         )
-        default_columns: ClassVar[tuple[str, ...]] = ("vdev", "partition", "device_link_type", "whole_disk")
+        default_columns: Sequence[str] = ("vdev", "partition", "device_link_type", "whole_disk")
 
 
 class ZFSDatasetTable(NetBoxTable):
@@ -91,7 +96,7 @@ class ZFSDatasetTable(NetBoxTable):
 
     class Meta(NetBoxTable.Meta):
         model = ZFSDataset
-        fields: ClassVar[tuple[str, ...]] = (
+        fields: Sequence[str] = (
             "pk",
             "id",
             "pool",
@@ -153,7 +158,7 @@ class ZFSDatasetTable(NetBoxTable):
             "created",
             "last_updated",
         )
-        default_columns: ClassVar[tuple[str, ...]] = ("name", "pool", "compression", "mountpoint", "quota", "sharenfs")
+        default_columns: Sequence[str] = ("name", "pool", "compression", "mountpoint", "quota", "sharenfs")
 
 
 class ZFSVolumeTable(NetBoxTable):
@@ -164,7 +169,7 @@ class ZFSVolumeTable(NetBoxTable):
 
     class Meta(NetBoxTable.Meta):
         model = ZFSVolume
-        fields: ClassVar[tuple[str, ...]] = (
+        fields: Sequence[str] = (
             "pk",
             "id",
             "pool",
@@ -200,7 +205,7 @@ class ZFSVolumeTable(NetBoxTable):
             "created",
             "last_updated",
         )
-        default_columns: ClassVar[tuple[str, ...]] = ("name", "pool", "volsize", "volblocksize", "compression")
+        default_columns: Sequence[str] = ("name", "pool", "volsize", "volblocksize", "compression")
 
 
 class ZFSPoolHealthTable(NetBoxTable):
@@ -212,7 +217,7 @@ class ZFSPoolHealthTable(NetBoxTable):
 
     class Meta(NetBoxTable.Meta):
         model = ZFSPoolHealth
-        fields: ClassVar[tuple[str, ...]] = (
+        fields: Sequence[str] = (
             "pk",
             "id",
             "pool",
@@ -231,7 +236,7 @@ class ZFSPoolHealthTable(NetBoxTable):
             "created",
             "last_updated",
         )
-        default_columns: ClassVar[tuple[str, ...]] = (
+        default_columns: Sequence[str] = (
             "pool",
             "captured_at",
             "health",
@@ -253,7 +258,7 @@ class ZFSPoolHealthReadingTable(NetBoxTable):
 
     class Meta(NetBoxTable.Meta):
         model = ZFSPoolHealthReading
-        fields: ClassVar[tuple[str, ...]] = (
+        fields: Sequence[str] = (
             "pk",
             "id",
             "pool",
@@ -272,7 +277,7 @@ class ZFSPoolHealthReadingTable(NetBoxTable):
             "created",
             "last_updated",
         )
-        default_columns: ClassVar[tuple[str, ...]] = (
+        default_columns: Sequence[str] = (
             "pool",
             "captured_at",
             "health",
@@ -293,7 +298,7 @@ class ZFSVdevMemberHealthTable(NetBoxTable):
 
     class Meta(NetBoxTable.Meta):
         model = ZFSVdevMemberHealth
-        fields: ClassVar[tuple[str, ...]] = (
+        fields: Sequence[str] = (
             "pk",
             "id",
             "member",
@@ -307,7 +312,7 @@ class ZFSVdevMemberHealthTable(NetBoxTable):
             "created",
             "last_updated",
         )
-        default_columns: ClassVar[tuple[str, ...]] = (
+        default_columns: Sequence[str] = (
             "member",
             "captured_at",
             "state",
@@ -325,7 +330,7 @@ class ZFSVdevMemberHealthReadingTable(NetBoxTable):
 
     class Meta(NetBoxTable.Meta):
         model = ZFSVdevMemberHealthReading
-        fields: ClassVar[tuple[str, ...]] = (
+        fields: Sequence[str] = (
             "pk",
             "id",
             "member",
@@ -339,7 +344,7 @@ class ZFSVdevMemberHealthReadingTable(NetBoxTable):
             "created",
             "last_updated",
         )
-        default_columns: ClassVar[tuple[str, ...]] = (
+        default_columns: Sequence[str] = (
             "member",
             "captured_at",
             "state",

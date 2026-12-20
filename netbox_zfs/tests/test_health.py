@@ -51,7 +51,7 @@ def topology(
     iit = InventoryItemType.objects.get_or_create(manufacturer=mfr, model="DM1", slug="dm1")[0]
     pool = ZFSPool.objects.create(name=name, pool_guid=guid)
     vdev = ZFSVdev.objects.create(pool=pool, vdev_class="data", index=0, redundancy="raidz3")
-    members = []
+    members: list[ZFSVdevMember] = []
     for serial in serials:
         disk = Disk.objects.create(
             asset=Asset.objects.create(inventoryitem_type=iit, serial=serial, status="used"), total_sectors=10_000_000

@@ -19,7 +19,7 @@ __version__ = "0.1.0"
 
 class NetBoxZFSConfig(PluginConfig):
     name = "netbox_zfs"
-    verbose_name = "ZFS"
+    verbose_name: str = "ZFS"
     description = "Native SoT for ZFS pools, vdevs, datasets, and zvols"
     version = __version__
     author = "Jameson"
