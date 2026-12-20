@@ -171,7 +171,7 @@ class ZFSDatasetSerializer(NetBoxModelSerializer):
 class ZFSVolumeSerializer(NetBoxModelSerializer):
     url: Any = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_zfs-api:zfsvolume-detail")
     pool: ZFSPoolSerializer = ZFSPoolSerializer(nested=True)
-    parent: ZFSDatasetSerializer = ZFSDatasetSerializer(nested=True, required=False, allow_null=True)
+    parent = ZFSDatasetSerializer(nested=True, required=False, allow_null=True)
 
     class Meta:
         model = ZFSVolume
