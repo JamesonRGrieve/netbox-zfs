@@ -21,6 +21,8 @@ from .models import (
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
+    from django.db.models import Model
+
 
 class ZFSPoolTable(NetBoxTable):
     name = tables.Column(linkify=True)
@@ -28,7 +30,7 @@ class ZFSPoolTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_zfs:zfspool_list")
 
     class Meta(NetBoxTable.Meta):
-        model = ZFSPool
+        model: type[Model] = ZFSPool
         fields: Sequence[str] = (
             "pk",
             "id",
@@ -52,7 +54,7 @@ class ZFSVdevTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_zfs:zfsvdev_list")
 
     class Meta(NetBoxTable.Meta):
-        model = ZFSVdev
+        model: type[Model] = ZFSVdev
         fields: Sequence[str] = (
             "pk",
             "id",
@@ -73,7 +75,7 @@ class ZFSVdevMemberTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_zfs:zfsvdevmember_list")
 
     class Meta(NetBoxTable.Meta):
-        model = ZFSVdevMember
+        model: type[Model] = ZFSVdevMember
         fields: Sequence[str] = (
             "pk",
             "id",
@@ -95,7 +97,7 @@ class ZFSDatasetTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_zfs:zfsdataset_list")
 
     class Meta(NetBoxTable.Meta):
-        model = ZFSDataset
+        model: type[Model] = ZFSDataset
         fields: Sequence[str] = (
             "pk",
             "id",
@@ -168,7 +170,7 @@ class ZFSVolumeTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_zfs:zfsvolume_list")
 
     class Meta(NetBoxTable.Meta):
-        model = ZFSVolume
+        model: type[Model] = ZFSVolume
         fields: Sequence[str] = (
             "pk",
             "id",
@@ -216,7 +218,7 @@ class ZFSPoolHealthTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_zfs:zfspoolhealth_list")
 
     class Meta(NetBoxTable.Meta):
-        model = ZFSPoolHealth
+        model: type[Model] = ZFSPoolHealth
         fields: Sequence[str] = (
             "pk",
             "id",
@@ -257,7 +259,7 @@ class ZFSPoolHealthReadingTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_zfs:zfspoolhealthreading_list")
 
     class Meta(NetBoxTable.Meta):
-        model = ZFSPoolHealthReading
+        model: type[Model] = ZFSPoolHealthReading
         fields: Sequence[str] = (
             "pk",
             "id",
@@ -297,7 +299,7 @@ class ZFSVdevMemberHealthTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_zfs:zfsvdevmemberhealth_list")
 
     class Meta(NetBoxTable.Meta):
-        model = ZFSVdevMemberHealth
+        model: type[Model] = ZFSVdevMemberHealth
         fields: Sequence[str] = (
             "pk",
             "id",
@@ -329,7 +331,7 @@ class ZFSVdevMemberHealthReadingTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_zfs:zfsvdevmemberhealthreading_list")
 
     class Meta(NetBoxTable.Meta):
-        model = ZFSVdevMemberHealthReading
+        model: type[Model] = ZFSVdevMemberHealthReading
         fields: Sequence[str] = (
             "pk",
             "id",

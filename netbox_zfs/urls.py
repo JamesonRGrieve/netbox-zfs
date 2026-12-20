@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from django.urls import path
+from django.urls import URLPattern, path
 from netbox.views.generic import ObjectChangeLogView, ObjectJournalView
 
 from . import models, views
 
-urlpatterns = [
+urlpatterns: list[URLPattern] = [
     # Pools
     path("pools/", views.ZFSPoolListView.as_view(), name="zfspool_list"),
     path("pools/add/", views.ZFSPoolEditView.as_view(), name="zfspool_add"),

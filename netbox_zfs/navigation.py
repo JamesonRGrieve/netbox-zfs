@@ -36,7 +36,7 @@ _member_health_readings = PluginMenuItem(
     link="plugins:netbox_zfs:zfsvdevmemberhealthreading_list", link_text="Member Health History"
 )
 
-menu = PluginMenu(
+menu: PluginMenu = PluginMenu(
     label="ZFS",
     groups=(
         ("Topology", (_pools, _vdevs, _members)),
