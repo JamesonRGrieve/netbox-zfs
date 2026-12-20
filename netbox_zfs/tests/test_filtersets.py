@@ -1,7 +1,12 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """FilterSet tests against a real DB (no mocks): explicit `<fk>_id` filters scope correctly."""
 
+from __future__ import annotations
+
+from typing import Any
+
 from dcim.models import Manufacturer
+from django.db.models import QuerySet
 from django.test import TestCase
 from netbox_fs.models import Disk, Partition
 from netbox_inventory.models import Asset, InventoryItemType
@@ -39,7 +44,8 @@ def _inv_type() -> InventoryItemType:
 
 
 class ZFSPoolFilterSetTest(TestCase):
-    queryset = ZFSPool.objects.all()
+    host: Any
+    queryset: QuerySet[ZFSPool] = ZFSPool.objects.all()
 
     @classmethod
     def setUpTestData(cls) -> None:
@@ -56,7 +62,9 @@ class ZFSPoolFilterSetTest(TestCase):
 
 
 class ZFSVdevFilterSetTest(TestCase):
-    queryset = ZFSVdev.objects.all()
+    pool: ZFSPool
+    pool2: ZFSPool
+    queryset: QuerySet[ZFSVdev] = ZFSVdev.objects.all()
 
     @classmethod
     def setUpTestData(cls) -> None:
@@ -86,7 +94,10 @@ class ZFSVdevFilterSetTest(TestCase):
 
 
 class ZFSVdevMemberFilterSetTest(TestCase):
-    queryset = ZFSVdevMember.objects.all()
+    parts: list[Partition]
+    vdev: ZFSVdev
+    vdev2: ZFSVdev
+    queryset: QuerySet[ZFSVdevMember] = ZFSVdevMember.objects.all()
 
     @classmethod
     def setUpTestData(cls) -> None:
@@ -122,7 +133,8 @@ class ZFSVdevMemberFilterSetTest(TestCase):
 
 
 class ZFSDatasetFilterSetTest(TestCase):
-    queryset = ZFSDataset.objects.all()
+    pool: ZFSPool
+    queryset: QuerySet[ZFSDataset] = ZFSDataset.objects.all()
 
     @classmethod
     def setUpTestData(cls) -> None:
@@ -153,7 +165,8 @@ class ZFSDatasetFilterSetTest(TestCase):
 
 
 class ZFSVolumeFilterSetTest(TestCase):
-    queryset = ZFSVolume.objects.all()
+    pool: ZFSPool
+    queryset: QuerySet[ZFSVolume] = ZFSVolume.objects.all()
 
     @classmethod
     def setUpTestData(cls) -> None:

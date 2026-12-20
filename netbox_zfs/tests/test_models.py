@@ -4,6 +4,8 @@ cross-plugin partition FK + PROTECT, shared-spare (one partition across vdevs) +
 uniqueness, the dual-partition (live + spare) drive, mirrored SLOG, dataset hierarchy cascade,
 and required-volsize zvols."""
 
+from __future__ import annotations
+
 from dcim.models import Manufacturer
 from django.db import transaction
 from django.db.models import ProtectedError
@@ -47,6 +49,8 @@ class ZFSPoolModelTest(TestCase):
 
 
 class ZFSVdevModelTest(TestCase):
+    pool: ZFSPool
+
     @classmethod
     def setUpTestData(cls) -> None:
         cls.pool = ZFSPool.objects.create(name="tank")
@@ -73,6 +77,10 @@ class ZFSVdevModelTest(TestCase):
 
 
 class ZFSVdevMemberModelTest(TestCase):
+    iit: InventoryItemType
+    pool: ZFSPool
+    vdev: ZFSVdev
+
     @classmethod
     def setUpTestData(cls) -> None:
         cls.iit = _inv_type()
@@ -129,6 +137,8 @@ class ZFSVdevMemberModelTest(TestCase):
 
 
 class ZFSDatasetModelTest(TestCase):
+    pool: ZFSPool
+
     @classmethod
     def setUpTestData(cls) -> None:
         cls.pool = ZFSPool.objects.create(name="tank")
@@ -219,6 +229,11 @@ class ZFSDatasetModelTest(TestCase):
 class ZFSDatasetInheritanceTest(TestCase):
     """`effective()` resolves the runtime value from the dataset hierarchy."""
 
+    pool: ZFSPool
+    root: ZFSDataset
+    mid: ZFSDataset
+    leaf: ZFSDataset
+
     @classmethod
     def setUpTestData(cls) -> None:
         cls.pool = ZFSPool.objects.create(name="tank")
@@ -244,6 +259,8 @@ class ZFSDatasetInheritanceTest(TestCase):
 
 
 class ZFSVolumeModelTest(TestCase):
+    pool: ZFSPool
+
     @classmethod
     def setUpTestData(cls) -> None:
         cls.pool = ZFSPool.objects.create(name="tank")

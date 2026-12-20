@@ -211,6 +211,7 @@ class ConfigTest(TestCase):
 
 
 class PoolHealthReadingAPITest(*CRUD):
+    create_data: list[dict[str, Any]]
     model = ZFSPoolHealthReading
     brief_fields: ClassVar[Any] = ["captured_at", "display", "health", "id", "pool", "url"]
     bulk_update_data: ClassVar[Any] = {"health": "DEGRADED"}
@@ -237,6 +238,7 @@ class PoolHealthReadingAPITest(*CRUD):
 
 
 class MemberHealthAPITest(*CRUD):
+    create_data: list[dict[str, Any]]
     model = ZFSVdevMemberHealth
     brief_fields: ClassVar[Any] = ["captured_at", "display", "id", "member", "state", "url"]
     bulk_update_data: ClassVar[Any] = {"state": "FAULTED"}
@@ -253,6 +255,7 @@ class MemberHealthAPITest(*CRUD):
 
 
 class PoolHealthViewTest(ViewTestCases.GetObjectViewTestCase, ViewTestCases.ListObjectsViewTestCase):
+    health: ZFSPoolHealth
     model = ZFSPoolHealth
 
     def _get_base_url(self) -> str:

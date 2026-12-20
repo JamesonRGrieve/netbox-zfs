@@ -20,9 +20,7 @@ from ..models import (
 
 
 class ZFSPoolSerializer(NetBoxModelSerializer):
-    url: serializers.HyperlinkedIdentityField = serializers.HyperlinkedIdentityField(
-        view_name="plugins-api:netbox_zfs-api:zfspool-detail"
-    )
+    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_zfs-api:zfspool-detail")
     host: DeviceSerializer = DeviceSerializer(nested=True, required=False, allow_null=True)
 
     class Meta:
@@ -48,9 +46,7 @@ class ZFSPoolSerializer(NetBoxModelSerializer):
 
 
 class ZFSVdevSerializer(NetBoxModelSerializer):
-    url: serializers.HyperlinkedIdentityField = serializers.HyperlinkedIdentityField(
-        view_name="plugins-api:netbox_zfs-api:zfsvdev-detail"
-    )
+    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_zfs-api:zfsvdev-detail")
     pool: ZFSPoolSerializer = ZFSPoolSerializer(nested=True)
 
     class Meta:
@@ -73,9 +69,7 @@ class ZFSVdevSerializer(NetBoxModelSerializer):
 
 
 class ZFSVdevMemberSerializer(NetBoxModelSerializer):
-    url: serializers.HyperlinkedIdentityField = serializers.HyperlinkedIdentityField(
-        view_name="plugins-api:netbox_zfs-api:zfsvdevmember-detail"
-    )
+    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_zfs-api:zfsvdevmember-detail")
     vdev: ZFSVdevSerializer = ZFSVdevSerializer(nested=True)
     partition: PartitionSerializer = PartitionSerializer(nested=True)
 
@@ -98,9 +92,7 @@ class ZFSVdevMemberSerializer(NetBoxModelSerializer):
 
 
 class ZFSDatasetSerializer(NetBoxModelSerializer):
-    url: serializers.HyperlinkedIdentityField = serializers.HyperlinkedIdentityField(
-        view_name="plugins-api:netbox_zfs-api:zfsdataset-detail"
-    )
+    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_zfs-api:zfsdataset-detail")
     pool: ZFSPoolSerializer = ZFSPoolSerializer(nested=True)
     # `parent` is left as the default PK field to avoid recursive self-nesting.
 
@@ -175,11 +167,9 @@ class ZFSDatasetSerializer(NetBoxModelSerializer):
 
 
 class ZFSVolumeSerializer(NetBoxModelSerializer):
-    url: serializers.HyperlinkedIdentityField = serializers.HyperlinkedIdentityField(
-        view_name="plugins-api:netbox_zfs-api:zfsvolume-detail"
-    )
+    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_zfs-api:zfsvolume-detail")
     pool: ZFSPoolSerializer = ZFSPoolSerializer(nested=True)
-    parent: ZFSDatasetSerializer = ZFSDatasetSerializer(nested=True, required=False, allow_null=True)
+    parent = ZFSDatasetSerializer(nested=True, required=False, allow_null=True)
 
     class Meta:
         model = ZFSVolume
@@ -226,9 +216,7 @@ class ZFSVolumeSerializer(NetBoxModelSerializer):
 
 
 class ZFSPoolHealthSerializer(NetBoxModelSerializer):
-    url: serializers.HyperlinkedIdentityField = serializers.HyperlinkedIdentityField(
-        view_name="plugins-api:netbox_zfs-api:zfspoolhealth-detail"
-    )
+    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_zfs-api:zfspoolhealth-detail")
     pool: ZFSPoolSerializer = ZFSPoolSerializer(nested=True)
 
     class Meta:
@@ -258,9 +246,7 @@ class ZFSPoolHealthSerializer(NetBoxModelSerializer):
 
 
 class ZFSPoolHealthReadingSerializer(NetBoxModelSerializer):
-    url: serializers.HyperlinkedIdentityField = serializers.HyperlinkedIdentityField(
-        view_name="plugins-api:netbox_zfs-api:zfspoolhealthreading-detail"
-    )
+    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_zfs-api:zfspoolhealthreading-detail")
     pool: ZFSPoolSerializer = ZFSPoolSerializer(nested=True)
 
     class Meta:
@@ -290,9 +276,7 @@ class ZFSPoolHealthReadingSerializer(NetBoxModelSerializer):
 
 
 class ZFSVdevMemberHealthSerializer(NetBoxModelSerializer):
-    url: serializers.HyperlinkedIdentityField = serializers.HyperlinkedIdentityField(
-        view_name="plugins-api:netbox_zfs-api:zfsvdevmemberhealth-detail"
-    )
+    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_zfs-api:zfsvdevmemberhealth-detail")
     member: ZFSVdevMemberSerializer = ZFSVdevMemberSerializer(nested=True)
 
     class Meta:
@@ -317,9 +301,7 @@ class ZFSVdevMemberHealthSerializer(NetBoxModelSerializer):
 
 
 class ZFSVdevMemberHealthReadingSerializer(NetBoxModelSerializer):
-    url: serializers.HyperlinkedIdentityField = serializers.HyperlinkedIdentityField(
-        view_name="plugins-api:netbox_zfs-api:zfsvdevmemberhealthreading-detail"
-    )
+    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_zfs-api:zfsvdevmemberhealthreading-detail")
     member: ZFSVdevMemberSerializer = ZFSVdevMemberSerializer(nested=True)
 
     class Meta:

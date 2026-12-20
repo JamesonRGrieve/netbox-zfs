@@ -2,7 +2,10 @@
 """Backfill management-command tests against a real DB (no mocks): cross-plugin synthesis of
 Disk/Partition (netbox-fs) + Pool/Vdev/Member (netbox-zfs) from legacy Asset custom fields."""
 
+from __future__ import annotations
+
 from io import StringIO
+from typing import Any
 
 from dcim.models import Manufacturer
 from django.core.management import call_command
@@ -15,6 +18,11 @@ from netbox_zfs.models import ZFSPool, ZFSVdev, ZFSVdevMember
 
 
 class BackfillZFSCommandTest(TestCase):
+    a1: Any
+    a2: Any
+    a_spare: Any
+    a_none: Any
+
     @classmethod
     def setUpTestData(cls) -> None:
         mfr = Manufacturer.objects.create(name="ACME", slug="acme")

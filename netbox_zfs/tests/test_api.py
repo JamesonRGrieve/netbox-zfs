@@ -2,6 +2,8 @@
 """REST API CRUD tests against a real DB + real API client (no mocks). Members exercise the
 cross-plugin FK to netbox_fs.Partition."""
 
+from __future__ import annotations
+
 from typing import Any, ClassVar
 
 from dcim.models import Manufacturer
@@ -30,6 +32,7 @@ CRUD = (
 
 
 class ZFSPoolAPITest(*CRUD):
+    create_data: list[dict[str, Any]]
     model = ZFSPool
     brief_fields: ClassVar[Any] = ["display", "id", "name", "pool_guid", "url"]
     bulk_update_data: ClassVar[Any] = {"comment": "bulk"}
@@ -45,6 +48,7 @@ class ZFSPoolAPITest(*CRUD):
 
 
 class ZFSVdevAPITest(*CRUD):
+    create_data: list[dict[str, Any]]
     model = ZFSVdev
     brief_fields: ClassVar[Any] = ["display", "id", "pool", "redundancy", "url", "vdev_class"]
     bulk_update_data: ClassVar[Any] = {"redundancy": "mirror"}
@@ -67,6 +71,7 @@ class ZFSVdevAPITest(*CRUD):
 
 
 class ZFSVdevMemberAPITest(*CRUD):
+    create_data: list[dict[str, Any]]
     model = ZFSVdevMember
     brief_fields: ClassVar[Any] = ["display", "id", "partition", "url", "vdev"]
     bulk_update_data: ClassVar[Any] = {"whole_disk": True}
@@ -104,6 +109,7 @@ class ZFSVdevMemberAPITest(*CRUD):
 
 
 class ZFSDatasetAPITest(*CRUD):
+    create_data: list[dict[str, Any]]
     model = ZFSDataset
     brief_fields: ClassVar[Any] = ["display", "id", "name", "url"]
     bulk_update_data: ClassVar[Any] = {"compression": "lz4"}
@@ -138,6 +144,7 @@ class ZFSDatasetAPITest(*CRUD):
 
 
 class ZFSVolumeAPITest(*CRUD):
+    create_data: list[dict[str, Any]]
     model = ZFSVolume
     brief_fields: ClassVar[Any] = ["display", "id", "name", "url", "volsize"]
     bulk_update_data: ClassVar[Any] = {"compression": "zstd"}
