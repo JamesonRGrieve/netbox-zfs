@@ -11,7 +11,11 @@ Idempotent (get_or_create throughout). ``--dry-run`` writes nothing; ``--depreca
 deletes the three legacy CustomField definitions. SMART and hardware-identity custom fields are
 untouched (SMART is migrated separately by netbox-smart's backfill command)."""
 
-from django.core.management.base import BaseCommand
+from __future__ import annotations
+
+from typing import Any
+
+from django.core.management.base import BaseCommand, CommandParser
 from netbox_fs.models import Disk, Partition
 from netbox_inventory.models import Asset
 
@@ -32,13 +36,13 @@ _REDUNDANCY_PREFIXES = [
 ]
 
 
-def _vdev_class(vdev_role):
+def _vdev_class(vdev_role: str | None) -> str:
     role = (vdev_role or "").strip().lower()
     valid = {c[0] for c in VdevClassChoices.CHOICES}
     return role if role in valid else VdevClassChoices.DATA
 
 
-def _redundancy(vdev_name):
+def _redundancy(vdev_name: str | None) -> str:
     name = (vdev_name or "").strip().lower()
     for prefix, value in _REDUNDANCY_PREFIXES:
         if name.startswith(prefix):
@@ -46,14 +50,14 @@ def _redundancy(vdev_name):
     return VdevRedundancyChoices.STRIPE
 
 
-def _vdev_index(vdev_name):
+def _vdev_index(vdev_name: str | None) -> int:
     name = (vdev_name or "").strip()
     if "-" in name and name.rsplit("-", 1)[-1].isdigit():
         return int(name.rsplit("-", 1)[-1])
     return 0
 
 
-def _total_sectors(custom_field_data):
+def _total_sectors(custom_field_data: dict[str, Any]) -> int:
     gb = custom_field_data.get("drive_capacity_gb")
     if gb:
         return max(1, int(gb) * 1_000_000_000 // 512)
@@ -63,7 +67,7 @@ def _total_sectors(custom_field_data):
 class Command(BaseCommand):
     help = "Backfill ZFS pools/vdevs/members from legacy Asset zpool/vdev/vdev_role custom fields."
 
-    def add_arguments(self, parser):
+    def add_arguments(self, parser: CommandParser) -> None:
         parser.add_argument("--dry-run", action="store_true", help="Report only; write nothing.")
         parser.add_argument(
             "--deprecate-fields",
@@ -71,7 +75,7 @@ class Command(BaseCommand):
             help="After backfill, delete the legacy zpool/vdev/vdev_role CustomField definitions.",
         )
 
-    def handle(self, *args, **options):
+    def handle(self, *args: Any, **options: Any) -> None:
         dry_run = options["dry_run"]
         pools = vdevs = members = skipped = warned = 0
         for asset in Asset.objects.all():
@@ -132,7 +136,7 @@ class Command(BaseCommand):
         if options["deprecate_fields"]:
             self._deprecate(dry_run)
 
-    def _deprecate(self, dry_run):
+    def _deprecate(self, dry_run: bool) -> None:
         from extras.models import CustomField
 
         qs = CustomField.objects.filter(name__in=LEGACY_FIELDS)

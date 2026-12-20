@@ -41,7 +41,7 @@ class BackfillZFSCommandTest(TestCase):
             inventoryitem_type=iit, serial="Z-N", status="stored", custom_field_data={"drive_model": "x"}
         )
 
-    def _run(self, *args):
+    def _run(self, *args: str) -> str:
         out = StringIO()
         call_command("backfill_zfs_from_inventory", *args, stdout=out, stderr=StringIO())
         return out.getvalue()

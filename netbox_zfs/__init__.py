@@ -10,6 +10,8 @@ Observed health (pool state, capacity, scrub results, per-member error counters)
 designed topology as a latest snapshot plus daily history, filled by a daily OpenObserve sync job.
 """
 
+import importlib
+
 from netbox.plugins import PluginConfig
 
 __version__ = "0.1.0"
@@ -26,9 +28,10 @@ class NetBoxZFSConfig(PluginConfig):
     max_version = "4.6.99"
     required_plugins: tuple[str, ...] = ("netbox_fs",)
 
-    def ready(self):
+    def ready(self) -> None:
         super().ready()
-        from . import jobs  # noqa: F401  registers the daily OpenObserve health sync as a system job
+        # Importing jobs registers the daily OpenObserve health sync as a system job.
+        importlib.import_module("netbox_zfs.jobs")
 
 
 config = NetBoxZFSConfig

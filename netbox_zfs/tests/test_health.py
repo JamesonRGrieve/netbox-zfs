@@ -38,7 +38,9 @@ T2 = datetime(2026, 11, 2, 20, 30, tzinfo=timezone.utc)
 GUID = "17957810016130979044"
 
 
-def topology(serials=("SER-1", "SER-2"), guid=GUID, name="pool_3tb"):
+def topology(
+    serials: tuple[str, ...] = ("SER-1", "SER-2"), guid: str = GUID, name: str = "pool_3tb"
+) -> tuple[ZFSPool, list[ZFSVdevMember]]:
     """A pool with one raidz vdev whose members are partition 1 of one drive per serial."""
     mfr = Manufacturer.objects.get_or_create(name="ACME", slug="acme")[0]
     iit = InventoryItemType.objects.get_or_create(manufacturer=mfr, model="DM1", slug="dm1")[0]
@@ -56,11 +58,16 @@ def topology(serials=("SER-1", "SER-2"), guid=GUID, name="pool_3tb"):
     return pool, members
 
 
-def sample(name, value, **labels):
+def sample(name: str, value: object, **labels: str) -> dict[str, Any]:
     return {"metric": {"__name__": name, "host": "backup", **labels}, "value": [time.time(), str(value)]}
 
 
-def results(captured_at, guid=GUID, pool=None, members=None):
+def results(
+    captured_at: datetime,
+    guid: str = GUID,
+    pool: dict[str, Any] | None = None,
+    members: dict[tuple[str, int], dict[str, Any]] | None = None,
+) -> dict[str, list[dict[str, Any]]]:
     pool = pool or {}
     members = members or {}
     return {
@@ -181,7 +188,7 @@ class ApplyTest(TestCase):
         self.assertEqual(r.members_ambiguous, [(GUID, "SER-1", 1)])
 
 
-def merged(*parts):
+def merged(*parts: dict[str, list[dict[str, Any]]]) -> dict[str, list[dict[str, Any]]]:
     out = {q: [] for q in sync.QUERIES}
     for part in parts:
         for q, samples in part.items():

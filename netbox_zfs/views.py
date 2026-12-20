@@ -1,7 +1,14 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
+
 from netbox.views import generic
 
 from . import filtersets, forms, models, tables
+
+if TYPE_CHECKING:
+    from django.http import HttpRequest
 
 
 class ZFSPoolView(generic.ObjectView):
@@ -136,7 +143,7 @@ HISTORY_ROWS = 25
 class ZFSPoolHealthView(generic.ObjectView):
     queryset = models.ZFSPoolHealth.objects.all()
 
-    def get_extra_context(self, request, instance):
+    def get_extra_context(self, request: HttpRequest, instance: models.ZFSPoolHealth) -> dict[str, Any]:
         del request
         readings = tables.ZFSPoolHealthReadingTable(instance.readings[:HISTORY_ROWS], orderable=False)
         readings.columns.hide("pool")
@@ -192,7 +199,7 @@ class ZFSPoolHealthReadingBulkDeleteView(generic.BulkDeleteView):
 class ZFSVdevMemberHealthView(generic.ObjectView):
     queryset = models.ZFSVdevMemberHealth.objects.all()
 
-    def get_extra_context(self, request, instance):
+    def get_extra_context(self, request: HttpRequest, instance: models.ZFSVdevMemberHealth) -> dict[str, Any]:
         del request
         readings = tables.ZFSVdevMemberHealthReadingTable(instance.readings[:HISTORY_ROWS], orderable=False)
         readings.columns.hide("member")

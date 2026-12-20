@@ -132,7 +132,7 @@ class ZFSPool(NetBoxModel):
     def get_absolute_url(self):
         return reverse("plugins:netbox_zfs:zfspool", args=[self.pk])
 
-    def save(self, *args, **kwargs):
+    def save(self, *args: Any, **kwargs: Any) -> None:
         # Empty GUID must be stored as NULL so multiple intent-first pools don't collide on "".
         if not self.pool_guid:
             self.pool_guid = None
@@ -289,7 +289,7 @@ class ZFSDataset(NetBoxModel):
     def get_absolute_url(self):
         return reverse("plugins:netbox_zfs:zfsdataset", args=[self.pk])
 
-    def effective(self, prop):
+    def effective(self, prop: str) -> Any:
         """Resolve a property's effective value the way ZFS does — at runtime, from the
         dataset hierarchy. A locally-set (non-blank/non-NULL) value wins; otherwise, for
         an inheritable property, walk ``parent`` to the nearest ancestor that sets it.
@@ -459,7 +459,7 @@ class ZFSPoolHealth(PoolHealthMetrics):
     def get_absolute_url(self):
         return reverse("plugins:netbox_zfs:zfspoolhealth", args=[self.pk])
 
-    def save(self, *args, **kwargs):
+    def save(self, *args: Any, **kwargs: Any) -> None:
         super().save(*args, **kwargs)
         if self.captured_at is not None:
             ZFSPoolHealthReading.objects.update_or_create(
@@ -508,7 +508,7 @@ class ZFSVdevMemberHealth(MemberHealthMetrics):
     def get_absolute_url(self):
         return reverse("plugins:netbox_zfs:zfsvdevmemberhealth", args=[self.pk])
 
-    def save(self, *args, **kwargs):
+    def save(self, *args: Any, **kwargs: Any) -> None:
         super().save(*args, **kwargs)
         if self.captured_at is not None:
             ZFSVdevMemberHealthReading.objects.update_or_create(

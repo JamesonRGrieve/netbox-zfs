@@ -16,12 +16,12 @@ from netbox_zfs.choices import VdevClassChoices, VdevRedundancyChoices
 from netbox_zfs.models import ZFSDataset, ZFSPool, ZFSVdev, ZFSVdevMember, ZFSVolume
 
 
-def _inv_type():
+def _inv_type() -> InventoryItemType:
     mfr = Manufacturer.objects.create(name="ACME", slug="acme")
     return InventoryItemType.objects.create(manufacturer=mfr, model="DM1", slug="dm1")
 
 
-def _disk(iit, serial, sectors=1_000_000):
+def _disk(iit: InventoryItemType, serial: str, sectors: int = 1_000_000) -> Disk:
     asset = Asset.objects.create(inventoryitem_type=iit, serial=serial, status="stored")
     return Disk.objects.create(asset=asset, total_sectors=sectors)
 
@@ -79,7 +79,7 @@ class ZFSVdevMemberModelTest(TestCase):
         cls.pool = ZFSPool.objects.create(name="tank")
         cls.vdev = ZFSVdev.objects.create(pool=cls.pool, vdev_class=VdevClassChoices.DATA, index=0)
 
-    def _part(self, disk, number, start, end):
+    def _part(self, disk: Disk, number: int, start: int, end: int) -> Partition:
         return Partition.objects.create(
             disk=disk, number=number, start_sector=start, end_sector=end, usage="zfs_member"
         )

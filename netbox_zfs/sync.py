@@ -16,12 +16,15 @@ is that number on the netbox-fs Disk of the Asset with that serial. Anything tha
 exactly one object is reported, never guessed. A pool whose capture time has not moved is left alone.
 """
 
+from __future__ import annotations
+
 import base64
 import json
 import os
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from decimal import Decimal
+from typing import TYPE_CHECKING, Any
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
@@ -34,6 +37,9 @@ from .models import (
     ZFSVdevMember,
     ZFSVdevMemberHealth,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 QUERIES = ("zfs_pool_metric", "zfs_member_metric", "zfs_captured_at_seconds")
 ENV_PREFIX = "NETBOX_ZFS_OPENOBSERVE_"
@@ -50,7 +56,7 @@ class OpenObserveConfig:
     password: str
 
     @classmethod
-    def from_env(cls, environ=os.environ):
+    def from_env(cls, environ: Mapping[str, str] = os.environ) -> OpenObserveConfig | None:
         """The OpenObserve connection from the environment, or None when the sync is not configured."""
         values = {k: environ.get(ENV_PREFIX + k.upper(), "") for k in ("url", "username", "password")}
         if not all(values.values()):
@@ -58,10 +64,10 @@ class OpenObserveConfig:
         return cls(organization=environ.get(ENV_PREFIX + "ORGANIZATION", "default"), **values)
 
 
-def fetch(config, timeout=60):
+def fetch(config: OpenObserveConfig, timeout: int = 60) -> dict[str, list[dict[str, Any]]]:
     """The current value of each ZFS series, as the Prometheus instant-query results."""
     token = base64.b64encode(f"{config.username}:{config.password}".encode()).decode()
-    results = {}
+    results: dict[str, list[dict[str, Any]]] = {}
     for query in QUERIES:
         url = f"{config.url.rstrip('/')}/api/{config.organization}/prometheus/api/v1/query?" + urlencode(
             {"query": query}
@@ -74,7 +80,7 @@ def fetch(config, timeout=60):
     return results
 
 
-def _value(name, raw):
+def _value(name: str, raw: str) -> Any:
     number = Decimal(raw)
     if name in _CODED:
         codes = _CODED[name]
@@ -87,16 +93,16 @@ def _value(name, raw):
 @dataclass
 class Pool:
     guid: str
-    values: dict = field(default_factory=dict)
-    members: dict = field(default_factory=dict)  # (serial, partition number) -> values
+    values: dict[str, Any] = field(default_factory=dict)
+    members: dict[tuple[str, int], dict[str, Any]] = field(default_factory=dict)  # (serial, partition number) -> values
     captured_at: datetime | None = None
 
 
-def parse(results):
+def parse(results: Mapping[str, list[dict[str, Any]]]) -> dict[str, Pool]:
     """Pools by GUID from `fetch`'s results; a pool without a capture time is dropped."""
-    pools = {}
+    pools: dict[str, Pool] = {}
 
-    def pool(sample):
+    def pool(sample: dict[str, Any]) -> Pool | None:
         guid = sample["metric"].get("pool_guid", "").strip()
         return pools.setdefault(guid, Pool(guid)) if guid else None
 
@@ -124,15 +130,21 @@ def parse(results):
 
 @dataclass
 class SyncResult:
-    pools_written: list = field(default_factory=list)
-    pools_unchanged: list = field(default_factory=list)
-    pools_unmatched: list = field(default_factory=list)
+    pools_written: list[str] = field(default_factory=list)
+    pools_unchanged: list[str] = field(default_factory=list)
+    pools_unmatched: list[str] = field(default_factory=list)
     members_written: int = 0
-    members_unmatched: list = field(default_factory=list)  # (pool guid, serial, partition)
-    members_ambiguous: list = field(default_factory=list)
+    members_unmatched: list[tuple[str, str, int]] = field(default_factory=list)  # (pool guid, serial, partition)
+    members_ambiguous: list[tuple[str, str, int]] = field(default_factory=list)
 
 
-def _write(model, owner_field, owner, values, captured_at):
+def _write(
+    model: type[ZFSPoolHealth | ZFSVdevMemberHealth],
+    owner_field: str,
+    owner: ZFSPool | ZFSVdevMember,
+    values: dict[str, Any],
+    captured_at: datetime,
+) -> None:
     health = model.objects.filter(**{owner_field: owner}).first() or model(**{owner_field: owner})
     for name, value in values.items():
         setattr(health, name, value)
@@ -141,7 +153,7 @@ def _write(model, owner_field, owner, values, captured_at):
     health.save()
 
 
-def apply(pools):
+def apply(pools: Mapping[str, Pool]) -> SyncResult:
     """Write each pool's and member's reading to its health snapshot (which records the history)."""
     result = SyncResult()
     for guid, p in sorted(pools.items()):

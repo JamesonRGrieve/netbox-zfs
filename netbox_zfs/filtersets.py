@@ -1,4 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
+
 import django_filters
 from dcim.models import Device
 from django.db.models import Q
@@ -18,6 +22,9 @@ from .models import (
     ZFSVolume,
 )
 
+if TYPE_CHECKING:
+    from django.db.models import QuerySet
+
 
 class ZFSPoolFilterSet(NetBoxModelFilterSet):
     # Explicit FK filter: django-filter does NOT derive `<fk>_id` from a bare FK in Meta.fields.
@@ -29,7 +36,7 @@ class ZFSPoolFilterSet(NetBoxModelFilterSet):
         model = ZFSPool
         fields = ("id", "name", "pool_guid", "ashift", "autotrim", "autoexpand")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(name__icontains=value) | Q(pool_guid__icontains=value) | Q(comment__icontains=value))
 
 
@@ -44,7 +51,7 @@ class ZFSVdevFilterSet(NetBoxModelFilterSet):
         model = ZFSVdev
         fields = ("id", "index")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(pool__name__icontains=value))
 
 
@@ -60,7 +67,7 @@ class ZFSVdevMemberFilterSet(NetBoxModelFilterSet):
         model = ZFSVdevMember
         fields = ("id", "device_link_type", "whole_disk")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(vdev__pool__name__icontains=value) | Q(partition__name__icontains=value))
 
 
@@ -99,7 +106,7 @@ class ZFSDatasetFilterSet(NetBoxModelFilterSet):
             "encryption",
         )
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(name__icontains=value) | Q(mountpoint__icontains=value) | Q(sharenfs__icontains=value))
 
 
@@ -131,7 +138,7 @@ class ZFSVolumeFilterSet(NetBoxModelFilterSet):
             "encryption",
         )
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(name__icontains=value))
 
 
@@ -154,7 +161,7 @@ class ZFSPoolHealthFilterSet(NetBoxModelFilterSet):
             "scrub_end",
         )
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(pool__name__icontains=value) | Q(pool__pool_guid__icontains=value))
 
 
@@ -177,7 +184,7 @@ class ZFSPoolHealthReadingFilterSet(NetBoxModelFilterSet):
             "scrub_end",
         )
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(pool__name__icontains=value) | Q(pool__pool_guid__icontains=value))
 
 
@@ -194,7 +201,7 @@ class ZFSVdevMemberHealthFilterSet(NetBoxModelFilterSet):
         model = ZFSVdevMemberHealth
         fields = ("id", "captured_at", "read_errors", "write_errors", "checksum_errors", "slow_ios")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(
             Q(member__vdev__pool__name__icontains=value) | Q(member__partition__disk__asset__serial__icontains=value)
         )
@@ -213,7 +220,7 @@ class ZFSVdevMemberHealthReadingFilterSet(NetBoxModelFilterSet):
         model = ZFSVdevMemberHealthReading
         fields = ("id", "captured_at", "read_errors", "write_errors", "checksum_errors", "slow_ios")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(
             Q(member__vdev__pool__name__icontains=value) | Q(member__partition__disk__asset__serial__icontains=value)
         )
