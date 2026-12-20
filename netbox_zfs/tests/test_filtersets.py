@@ -11,11 +11,26 @@ from netbox_zfs.choices import VdevClassChoices, VdevRedundancyChoices
 from netbox_zfs.filtersets import (
     ZFSDatasetFilterSet,
     ZFSPoolFilterSet,
+    ZFSPoolHealthFilterSet,
+    ZFSPoolHealthReadingFilterSet,
     ZFSVdevFilterSet,
     ZFSVdevMemberFilterSet,
+    ZFSVdevMemberHealthFilterSet,
+    ZFSVdevMemberHealthReadingFilterSet,
     ZFSVolumeFilterSet,
 )
-from netbox_zfs.models import ZFSDataset, ZFSPool, ZFSVdev, ZFSVdevMember, ZFSVolume
+from netbox_zfs.models import (
+    ZFSDataset,
+    ZFSPool,
+    ZFSPoolHealth,
+    ZFSPoolHealthReading,
+    ZFSVdev,
+    ZFSVdevMember,
+    ZFSVdevMemberHealth,
+    ZFSVdevMemberHealthReading,
+    ZFSVolume,
+)
+from netbox_zfs.tests.test_health import GUID, T1, topology
 
 
 def _inv_type() -> InventoryItemType:
@@ -64,6 +79,11 @@ class ZFSVdevFilterSetTest(TestCase):
     def test_redundancy(self):
         self.assertEqual(ZFSVdevFilterSet({"redundancy": [VdevRedundancyChoices.MIRROR]}, self.queryset).qs.count(), 1)
 
+    def test_search_matches_pool_name(self):
+        self.assertEqual(ZFSVdevFilterSet({"q": "tank"}, self.queryset).qs.count(), 2)
+        self.assertEqual(ZFSVdevFilterSet({"q": "backup"}, self.queryset).qs.count(), 1)
+        self.assertEqual(ZFSVdevFilterSet({"q": "absent"}, self.queryset).qs.count(), 0)
+
 
 class ZFSVdevMemberFilterSetTest(TestCase):
     queryset = ZFSVdevMember.objects.all()
@@ -95,6 +115,10 @@ class ZFSVdevMemberFilterSetTest(TestCase):
 
     def test_partition_id(self):
         self.assertEqual(ZFSVdevMemberFilterSet({"partition_id": [self.parts[2].pk]}, self.queryset).qs.count(), 1)
+
+    def test_search_matches_pool_name(self):
+        self.assertEqual(ZFSVdevMemberFilterSet({"q": "tank"}, self.queryset).qs.count(), 3)
+        self.assertEqual(ZFSVdevMemberFilterSet({"q": "absent"}, self.queryset).qs.count(), 0)
 
 
 class ZFSDatasetFilterSetTest(TestCase):
@@ -146,3 +170,38 @@ class ZFSVolumeFilterSetTest(TestCase):
 
     def test_volmode_filter(self):
         self.assertEqual(ZFSVolumeFilterSet({"volmode": "dev"}, self.queryset).qs.count(), 1)
+
+
+class HealthFilterSetSearchTest(TestCase):
+    @classmethod
+    def setUpTestData(cls) -> None:
+        pool, members = topology()
+        other, other_members = topology(serials=["OTHER-1"], guid="2", name="other")
+        for p in (pool, other):
+            ZFSPoolHealth.objects.create(pool=p, health="ONLINE", captured_at=T1)
+        for m in (*members, *other_members):
+            ZFSVdevMemberHealth.objects.create(member=m, state="ONLINE", captured_at=T1)
+
+    def test_pool_health_search_by_name_and_guid(self) -> None:
+        qs = ZFSPoolHealth.objects.all()
+        self.assertEqual(ZFSPoolHealthFilterSet({"q": "pool_3tb"}, qs).qs.count(), 1)
+        self.assertEqual(ZFSPoolHealthFilterSet({"q": GUID}, qs).qs.count(), 1)
+        self.assertEqual(ZFSPoolHealthFilterSet({"q": "absent"}, qs).qs.count(), 0)
+
+    def test_pool_health_reading_search_by_name_and_guid(self) -> None:
+        qs = ZFSPoolHealthReading.objects.all()
+        self.assertEqual(ZFSPoolHealthReadingFilterSet({"q": "other"}, qs).qs.count(), 1)
+        self.assertEqual(ZFSPoolHealthReadingFilterSet({"q": GUID}, qs).qs.count(), 1)
+        self.assertEqual(ZFSPoolHealthReadingFilterSet({"q": "absent"}, qs).qs.count(), 0)
+
+    def test_member_health_search_by_pool_name_and_serial(self) -> None:
+        qs = ZFSVdevMemberHealth.objects.all()
+        self.assertEqual(ZFSVdevMemberHealthFilterSet({"q": "pool_3tb"}, qs).qs.count(), 2)
+        self.assertEqual(ZFSVdevMemberHealthFilterSet({"q": "SER-1"}, qs).qs.count(), 1)
+        self.assertEqual(ZFSVdevMemberHealthFilterSet({"q": "absent"}, qs).qs.count(), 0)
+
+    def test_member_health_reading_search_by_pool_name_and_serial(self) -> None:
+        qs = ZFSVdevMemberHealthReading.objects.all()
+        self.assertEqual(ZFSVdevMemberHealthReadingFilterSet({"q": "other"}, qs).qs.count(), 1)
+        self.assertEqual(ZFSVdevMemberHealthReadingFilterSet({"q": "OTHER-1"}, qs).qs.count(), 1)
+        self.assertEqual(ZFSVdevMemberHealthReadingFilterSet({"q": "absent"}, qs).qs.count(), 0)

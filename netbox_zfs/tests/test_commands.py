@@ -79,3 +79,30 @@ class BackfillZFSCommandTest(TestCase):
         CustomField.objects.create(name="vdev_role", type="text")
         self._run("--deprecate-fields")
         self.assertEqual(CustomField.objects.filter(name__in=["zpool", "vdev", "vdev_role"]).count(), 0)
+
+    def test_dry_run_deprecate_keeps_the_legacy_fields(self) -> None:
+        for name in ("zpool", "vdev", "vdev_role"):
+            CustomField.objects.create(name=name, type="text")
+        out = self._run("--dry-run", "--deprecate-fields")
+        self.assertIn("[dry-run] would delete 3 legacy ZFS CustomField definitions.", out)
+        self.assertEqual(CustomField.objects.filter(name__in=["zpool", "vdev", "vdev_role"]).count(), 3)
+
+    def test_asset_without_capacity_gets_placeholder_geometry(self) -> None:
+        asset = Asset.objects.create(
+            inventoryitem_type=self.a1.inventoryitem_type,
+            serial="Z-X",
+            status="stored",
+            custom_field_data={"zpool": "tank", "vdev": "raidz2-0", "vdev_role": "data"},
+        )
+        self._run()
+        self.assertEqual(Disk.objects.get(asset=asset).total_sectors, 1)
+        self.assertEqual(ZFSVdevMember.objects.filter(vdev__vdev_class="data").count(), 3)
+
+    def test_already_partitioned_disk_is_skipped_with_a_warning(self) -> None:
+        disk = Disk.objects.create(asset=self.a1, total_sectors=10_000_000)
+        Partition.objects.create(disk=disk, number=1, start_sector=2048, end_sector=9_000_000, usage="filesystem")
+        err = StringIO()
+        call_command("backfill_zfs_from_inventory", stdout=StringIO(), stderr=err)
+        self.assertIn(f"WARN {self.a1}: disk already partitioned; skipping member synthesis.", err.getvalue())
+        self.assertFalse(ZFSVdevMember.objects.filter(partition__disk=disk).exists())
+        self.assertEqual(ZFSVdevMember.objects.count(), 2)
