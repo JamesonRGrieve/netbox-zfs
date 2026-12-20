@@ -79,7 +79,7 @@ class Command(BaseCommand):
         dry_run = options["dry_run"]
         pools = vdevs = members = skipped = warned = 0
         for asset in Asset.objects.all():
-            cf = asset.custom_field_data or {}
+            cf: dict[str, Any] = asset.custom_field_data or {}
             zpool = (cf.get("zpool") or "").strip()
             if not zpool:
                 skipped += 1

@@ -14,25 +14,22 @@ from utilities.testing import APIViewTestCases
 from netbox_zfs.models import ZFSDataset, ZFSPool, ZFSVdev, ZFSVdevMember, ZFSVolume
 
 
-class _PluginAPI:
+class PluginAPI:
     """Plugin API views live under the `plugins-api:` namespace. A plain mixin, not a TestCase,
     so the runner never collects it as a model-less test class."""
 
     view_namespace = "plugins-api:netbox_zfs"
 
 
-CRUD = (
-    _PluginAPI,
+class ZFSPoolAPITest(
+    PluginAPI,
     APIViewTestCases.GetObjectViewTestCase,
     APIViewTestCases.ListObjectsViewTestCase,
     APIViewTestCases.CreateObjectViewTestCase,
     APIViewTestCases.UpdateObjectViewTestCase,
     APIViewTestCases.DeleteObjectViewTestCase,
-)
-
-
-class ZFSPoolAPITest(*CRUD):
-    create_data: list[dict[str, Any]]
+):
+    create_data: ClassVar[list[dict[str, Any]]]
     model = ZFSPool
     brief_fields: ClassVar[Any] = ["display", "id", "name", "pool_guid", "url"]
     bulk_update_data: ClassVar[Any] = {"comment": "bulk"}
@@ -47,8 +44,15 @@ class ZFSPoolAPITest(*CRUD):
         ]
 
 
-class ZFSVdevAPITest(*CRUD):
-    create_data: list[dict[str, Any]]
+class ZFSVdevAPITest(
+    PluginAPI,
+    APIViewTestCases.GetObjectViewTestCase,
+    APIViewTestCases.ListObjectsViewTestCase,
+    APIViewTestCases.CreateObjectViewTestCase,
+    APIViewTestCases.UpdateObjectViewTestCase,
+    APIViewTestCases.DeleteObjectViewTestCase,
+):
+    create_data: ClassVar[list[dict[str, Any]]]
     model = ZFSVdev
     brief_fields: ClassVar[Any] = ["display", "id", "pool", "redundancy", "url", "vdev_class"]
     bulk_update_data: ClassVar[Any] = {"redundancy": "mirror"}
@@ -70,8 +74,15 @@ class ZFSVdevAPITest(*CRUD):
         ]
 
 
-class ZFSVdevMemberAPITest(*CRUD):
-    create_data: list[dict[str, Any]]
+class ZFSVdevMemberAPITest(
+    PluginAPI,
+    APIViewTestCases.GetObjectViewTestCase,
+    APIViewTestCases.ListObjectsViewTestCase,
+    APIViewTestCases.CreateObjectViewTestCase,
+    APIViewTestCases.UpdateObjectViewTestCase,
+    APIViewTestCases.DeleteObjectViewTestCase,
+):
+    create_data: ClassVar[list[dict[str, Any]]]
     model = ZFSVdevMember
     brief_fields: ClassVar[Any] = ["display", "id", "partition", "url", "vdev"]
     bulk_update_data: ClassVar[Any] = {"whole_disk": True}
@@ -108,8 +119,15 @@ class ZFSVdevMemberAPITest(*CRUD):
         ]
 
 
-class ZFSDatasetAPITest(*CRUD):
-    create_data: list[dict[str, Any]]
+class ZFSDatasetAPITest(
+    PluginAPI,
+    APIViewTestCases.GetObjectViewTestCase,
+    APIViewTestCases.ListObjectsViewTestCase,
+    APIViewTestCases.CreateObjectViewTestCase,
+    APIViewTestCases.UpdateObjectViewTestCase,
+    APIViewTestCases.DeleteObjectViewTestCase,
+):
+    create_data: ClassVar[list[dict[str, Any]]]
     model = ZFSDataset
     brief_fields: ClassVar[Any] = ["display", "id", "name", "url"]
     bulk_update_data: ClassVar[Any] = {"compression": "lz4"}
@@ -143,8 +161,15 @@ class ZFSDatasetAPITest(*CRUD):
         ]
 
 
-class ZFSVolumeAPITest(*CRUD):
-    create_data: list[dict[str, Any]]
+class ZFSVolumeAPITest(
+    PluginAPI,
+    APIViewTestCases.GetObjectViewTestCase,
+    APIViewTestCases.ListObjectsViewTestCase,
+    APIViewTestCases.CreateObjectViewTestCase,
+    APIViewTestCases.UpdateObjectViewTestCase,
+    APIViewTestCases.DeleteObjectViewTestCase,
+):
+    create_data: ClassVar[list[dict[str, Any]]]
     model = ZFSVolume
     brief_fields: ClassVar[Any] = ["display", "id", "name", "url", "volsize"]
     bulk_update_data: ClassVar[Any] = {"compression": "zstd"}

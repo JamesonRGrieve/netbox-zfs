@@ -20,7 +20,7 @@ from dcim.models import Manufacturer
 from django.test import TestCase
 from netbox_fs.models import Disk, Partition
 from netbox_inventory.models import Asset, InventoryItemType
-from utilities.testing import ViewTestCases
+from utilities.testing import APIViewTestCases, ViewTestCases
 
 from netbox_zfs import sync
 from netbox_zfs.jobs import ZFSHealthSyncJob
@@ -33,7 +33,7 @@ from netbox_zfs.models import (
     ZFSVdevMemberHealth,
     ZFSVdevMemberHealthReading,
 )
-from netbox_zfs.tests.test_api import CRUD
+from netbox_zfs.tests.test_api import PluginAPI
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -210,8 +210,15 @@ class ConfigTest(TestCase):
         self.assertEqual(sync.OpenObserveConfig.from_env(env), sync.OpenObserveConfig("http://o2", "default", "u", "p"))
 
 
-class PoolHealthReadingAPITest(*CRUD):
-    create_data: list[dict[str, Any]]
+class PoolHealthReadingAPITest(
+    PluginAPI,
+    APIViewTestCases.GetObjectViewTestCase,
+    APIViewTestCases.ListObjectsViewTestCase,
+    APIViewTestCases.CreateObjectViewTestCase,
+    APIViewTestCases.UpdateObjectViewTestCase,
+    APIViewTestCases.DeleteObjectViewTestCase,
+):
+    create_data: ClassVar[list[dict[str, Any]]]
     model = ZFSPoolHealthReading
     brief_fields: ClassVar[Any] = ["captured_at", "display", "health", "id", "pool", "url"]
     bulk_update_data: ClassVar[Any] = {"health": "DEGRADED"}
@@ -237,8 +244,15 @@ class PoolHealthReadingAPITest(*CRUD):
         ]
 
 
-class MemberHealthAPITest(*CRUD):
-    create_data: list[dict[str, Any]]
+class MemberHealthAPITest(
+    PluginAPI,
+    APIViewTestCases.GetObjectViewTestCase,
+    APIViewTestCases.ListObjectsViewTestCase,
+    APIViewTestCases.CreateObjectViewTestCase,
+    APIViewTestCases.UpdateObjectViewTestCase,
+    APIViewTestCases.DeleteObjectViewTestCase,
+):
+    create_data: ClassVar[list[dict[str, Any]]]
     model = ZFSVdevMemberHealth
     brief_fields: ClassVar[Any] = ["captured_at", "display", "id", "member", "state", "url"]
     bulk_update_data: ClassVar[Any] = {"state": "FAULTED"}
