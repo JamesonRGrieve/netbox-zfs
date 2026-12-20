@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import django_tables2 as tables
 from netbox.tables import NetBoxTable, columns
@@ -25,7 +25,7 @@ if TYPE_CHECKING:
 
 
 class ZFSPoolTable(NetBoxTable):
-    name = tables.Column(linkify=True)
+    name: Any = tables.Column(linkify=True)
     host: tables.Column = tables.Column(linkify=True)
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_zfs:zfspool_list")
 
@@ -91,7 +91,7 @@ class ZFSVdevMemberTable(NetBoxTable):
 
 
 class ZFSDatasetTable(NetBoxTable):
-    name = tables.Column(linkify=True)
+    name: Any = tables.Column(linkify=True)
     pool: tables.Column = tables.Column(linkify=True)
     parent: tables.Column = tables.Column(linkify=True)
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_zfs:zfsdataset_list")
@@ -164,7 +164,7 @@ class ZFSDatasetTable(NetBoxTable):
 
 
 class ZFSVolumeTable(NetBoxTable):
-    name = tables.Column(linkify=True)
+    name: Any = tables.Column(linkify=True)
     pool: tables.Column = tables.Column(linkify=True)
     parent: tables.Column = tables.Column(linkify=True)
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_zfs:zfsvolume_list")

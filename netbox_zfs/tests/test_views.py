@@ -6,6 +6,9 @@ from __future__ import annotations
 from importlib import import_module
 from typing import Any
 
+from django.test import TestCase
+from django.urls import reverse
+
 from netbox_zfs.models import ZFSDataset, ZFSPoolHealth, ZFSVdevMemberHealth, ZFSVolume
 
 _OBJECTS = "objects"
@@ -15,13 +18,7 @@ def _mgr(model: type) -> Any:
     return getattr(model, _OBJECTS)
 
 
-_django_test: Any = import_module("django.test")
-_django_urls: Any = import_module("django.urls")
-_TestCase: Any = _django_test.TestCase
-_reverse: Any = _django_urls.reverse
-
-
-class ZFSViewsTest(_TestCase):
+class ZFSViewsTest(TestCase):
     user: Any
     objects: dict[str, Any]
 
@@ -71,7 +68,7 @@ class ZFSViewsTest(_TestCase):
         for name in ("zfspoolhealthreading", "zfsvdevmemberhealthreading"):
             with self.subTest(model=name):
                 self.assertTrue(str(self.objects[name]).endswith(f" @ {taken.astimezone():%Y-%m-%d %H:%M}"))
-        self.assertContains(self.client.get(_reverse("plugins:netbox_zfs:zfsvolume_list")), "ZFS Volumes (zvols)")
+        self.assertContains(self.client.get(reverse("plugins:netbox_zfs:zfsvolume_list")), "ZFS Volumes (zvols)")
 
     def setUp(self) -> None:
         self.client.force_login(self.user)
@@ -86,6 +83,6 @@ class ZFSViewsTest(_TestCase):
                 (f"plugins:netbox_zfs:{name}_delete", {"pk": obj.pk}),
             ):
                 with self.subTest(route=route):
-                    resp = self.client.get(_reverse(route, kwargs=kwargs))
+                    resp = self.client.get(reverse(route, kwargs=kwargs))
                     expected = (200, 302) if route.endswith("_delete") else (200,)
                     self.assertIn(resp.status_code, expected)

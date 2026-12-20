@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import Any, ClassVar
 
 from dcim.models import Manufacturer
+from django.db.models import Model
 from netbox_fs.models import Disk, Partition
 from netbox_inventory.models import Asset, InventoryItemType
 from utilities.testing import APIViewTestCases
@@ -30,7 +31,7 @@ class ZFSPoolAPITest(
     APIViewTestCases.DeleteObjectViewTestCase,
 ):
     create_data: ClassVar[list[dict[str, Any]]]
-    model = ZFSPool
+    model: type[Model] = ZFSPool
     brief_fields: ClassVar[Any] = ["display", "id", "name", "pool_guid", "url"]
     bulk_update_data: ClassVar[Any] = {"comment": "bulk"}
 
@@ -53,7 +54,7 @@ class ZFSVdevAPITest(
     APIViewTestCases.DeleteObjectViewTestCase,
 ):
     create_data: ClassVar[list[dict[str, Any]]]
-    model = ZFSVdev
+    model: type[Model] = ZFSVdev
     brief_fields: ClassVar[Any] = ["display", "id", "pool", "redundancy", "url", "vdev_class"]
     bulk_update_data: ClassVar[Any] = {"redundancy": "mirror"}
 
@@ -83,7 +84,7 @@ class ZFSVdevMemberAPITest(
     APIViewTestCases.DeleteObjectViewTestCase,
 ):
     create_data: ClassVar[list[dict[str, Any]]]
-    model = ZFSVdevMember
+    model: type[Model] = ZFSVdevMember
     brief_fields: ClassVar[Any] = ["display", "id", "partition", "url", "vdev"]
     bulk_update_data: ClassVar[Any] = {"whole_disk": True}
 
@@ -128,7 +129,7 @@ class ZFSDatasetAPITest(
     APIViewTestCases.DeleteObjectViewTestCase,
 ):
     create_data: ClassVar[list[dict[str, Any]]]
-    model = ZFSDataset
+    model: type[Model] = ZFSDataset
     brief_fields: ClassVar[Any] = ["display", "id", "name", "url"]
     bulk_update_data: ClassVar[Any] = {"compression": "lz4"}
 
@@ -170,7 +171,7 @@ class ZFSVolumeAPITest(
     APIViewTestCases.DeleteObjectViewTestCase,
 ):
     create_data: ClassVar[list[dict[str, Any]]]
-    model = ZFSVolume
+    model: type[Model] = ZFSVolume
     brief_fields: ClassVar[Any] = ["display", "id", "name", "url", "volsize"]
     bulk_update_data: ClassVar[Any] = {"compression": "zstd"}
 

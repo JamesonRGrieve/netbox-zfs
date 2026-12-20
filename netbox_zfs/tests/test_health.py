@@ -17,6 +17,7 @@ from urllib.request import Request, urlopen
 from core.choices import JobStatusChoices
 from core.models import Job
 from dcim.models import Manufacturer
+from django.db.models import Model
 from django.test import TestCase
 from netbox_fs.models import Disk, Partition
 from netbox_inventory.models import Asset, InventoryItemType
@@ -219,7 +220,7 @@ class PoolHealthReadingAPITest(
     APIViewTestCases.DeleteObjectViewTestCase,
 ):
     create_data: ClassVar[list[dict[str, Any]]]
-    model = ZFSPoolHealthReading
+    model: type[Model] = ZFSPoolHealthReading
     brief_fields: ClassVar[Any] = ["captured_at", "display", "health", "id", "pool", "url"]
     bulk_update_data: ClassVar[Any] = {"health": "DEGRADED"}
 
@@ -253,7 +254,7 @@ class MemberHealthAPITest(
     APIViewTestCases.DeleteObjectViewTestCase,
 ):
     create_data: ClassVar[list[dict[str, Any]]]
-    model = ZFSVdevMemberHealth
+    model: type[Model] = ZFSVdevMemberHealth
     brief_fields: ClassVar[Any] = ["captured_at", "display", "id", "member", "state", "url"]
     bulk_update_data: ClassVar[Any] = {"state": "FAULTED"}
 
@@ -270,7 +271,7 @@ class MemberHealthAPITest(
 
 class PoolHealthViewTest(ViewTestCases.GetObjectViewTestCase, ViewTestCases.ListObjectsViewTestCase):
     health: ZFSPoolHealth
-    model = ZFSPoolHealth
+    model: type[Model] = ZFSPoolHealth
 
     def _get_base_url(self) -> str:
         return "plugins:netbox_zfs:zfspoolhealth_{}"
@@ -296,7 +297,7 @@ class PoolHealthViewTest(ViewTestCases.GetObjectViewTestCase, ViewTestCases.List
 
 
 class MemberHealthReadingViewTest(ViewTestCases.GetObjectViewTestCase, ViewTestCases.ListObjectsViewTestCase):
-    model = ZFSVdevMemberHealthReading
+    model: type[Model] = ZFSVdevMemberHealthReading
 
     def _get_base_url(self) -> str:
         return "plugins:netbox_zfs:zfsvdevmemberhealthreading_{}"
