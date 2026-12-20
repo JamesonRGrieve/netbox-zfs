@@ -5,20 +5,27 @@
 # The dependency on ("netbox_fs", "0001_initial") is load-bearing: ZFSVdevMember has a cross-plugin
 # FK to netbox_fs.Partition, so the fs tables must exist first. Install order is therefore
 # netbox_inventory -> netbox_fs -> netbox_zfs.
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import django.db.models.deletion
 import taggit.managers
 import utilities.json
 from django.db import migrations, models
 
+if TYPE_CHECKING:
+    from django.db.migrations.operations.base import Operation
+
 
 class Migration(migrations.Migration):
-    initial = True
-    dependencies = [
+    initial: bool = True
+    dependencies: list[tuple[str, str]] = [
         ("dcim", "0001_initial"),
         ("extras", "0001_initial"),
         ("netbox_fs", "0001_initial"),
     ]
-    operations = [
+    operations: list[Operation] = [
         migrations.CreateModel(
             name="ZFSPool",
             fields=[

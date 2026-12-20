@@ -1,9 +1,16 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Hand-authored: observed pool and vdev-member health (latest snapshot + history).
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import django.db.models.deletion
 import taggit.managers
 import utilities.json
 from django.db import migrations, models
+
+if TYPE_CHECKING:
+    from django.db.migrations.operations.base import Operation
 
 _BASE = [
     ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False)),
@@ -43,11 +50,11 @@ def _tags():
 
 
 class Migration(migrations.Migration):
-    dependencies = [
+    dependencies: list[tuple[str, str]] = [
         ("extras", "0001_initial"),
         ("netbox_zfs", "0003_vdevmember_shared_partition"),
     ]
-    operations = [
+    operations: list[Operation] = [
         migrations.CreateModel(
             name="ZFSPoolHealth",
             fields=_BASE + _pool_metrics() + [

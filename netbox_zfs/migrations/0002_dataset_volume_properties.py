@@ -8,7 +8,16 @@
 # carry no `choices=` here because NetBox ChoiceSets are not serialized into migrations
 # (matching 0001). The data migration moves any existing ``advanced["sharenfs"]`` into the
 # new first-class ``sharenfs`` field.
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from django.db import migrations, models
+
+if TYPE_CHECKING:
+    from django.db.backends.base.schema import BaseDatabaseSchemaEditor
+    from django.db.migrations.operations.base import Operation
+    from django.db.migrations.state import StateApps
 
 # (name, max_length) for the blank CharField columns added to each model.
 DATASET_CHARS = [
@@ -41,7 +50,7 @@ def _char(model, name, max_length):
     )
 
 
-def move_sharenfs_forward(apps, schema_editor):
+def move_sharenfs_forward(apps: StateApps, schema_editor: BaseDatabaseSchemaEditor) -> None:
     ZFSDataset = apps.get_model("netbox_zfs", "ZFSDataset")
     for ds in ZFSDataset.objects.all():
         adv = ds.advanced or {}
@@ -51,7 +60,7 @@ def move_sharenfs_forward(apps, schema_editor):
             ds.save(update_fields=["sharenfs", "advanced"])
 
 
-def move_sharenfs_backward(apps, schema_editor):
+def move_sharenfs_backward(apps: StateApps, schema_editor: BaseDatabaseSchemaEditor) -> None:
     ZFSDataset = apps.get_model("netbox_zfs", "ZFSDataset")
     for ds in ZFSDataset.objects.exclude(sharenfs=""):
         adv = ds.advanced or {}
@@ -62,9 +71,9 @@ def move_sharenfs_backward(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-    dependencies = [("netbox_zfs", "0001_initial")]
+    dependencies: list[tuple[str, str]] = [("netbox_zfs", "0001_initial")]
 
-    operations = (
+    operations: list[Operation] = (
         [_char("zfsdataset", n, ml) for n, ml in DATASET_CHARS]
         + [
             migrations.AddField(
