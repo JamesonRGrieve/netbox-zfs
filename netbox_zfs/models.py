@@ -116,6 +116,7 @@ class ZFSPool(NetBoxModel):
         related_name="zfs_pools",
         help_text="The device the pool is currently imported on (blank = exported / not imported).",
     )
+    host_id: int | None
     ashift: models.PositiveSmallIntegerField[int | None] = models.PositiveSmallIntegerField(
         null=True, blank=True, help_text="Pool sector-size exponent (e.g. 12 = 4 KiB)."
     )
@@ -151,6 +152,7 @@ class ZFSVdev(NetBoxModel):
     layout), so e.g. a mirrored SLOG is ``class=log, redundancy=mirror``."""
 
     pool: models.ForeignKey[ZFSPool] = models.ForeignKey(ZFSPool, on_delete=models.CASCADE, related_name="vdevs")
+    pool_id: int
     vdev_class: models.CharField[str] = models.CharField(
         max_length=8, choices=VdevClassChoices, default=VdevClassChoices.DATA
     )
