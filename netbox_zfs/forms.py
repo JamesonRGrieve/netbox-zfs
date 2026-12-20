@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+from typing import Any
+
 from dcim.models import Device
 from django import forms
 from netbox.forms import NetBoxModelFilterSetForm, NetBoxModelForm
@@ -47,6 +49,10 @@ class ZFSVdevForm(NetBoxModelForm):
     class Meta:
         model = ZFSVdev
         fields: tuple[str, ...] = ("pool", "vdev_class", "redundancy", "index", "draid_config", "tags")
+
+    def clean_draid_config(self) -> dict[str, Any]:
+        """A cleared JSON box submits null, which the column rejects: store an empty object."""
+        return self.cleaned_data["draid_config"] or {}
 
 
 class ZFSVdevMemberForm(NetBoxModelForm):
@@ -190,6 +196,10 @@ class ZFSDatasetForm(NetBoxModelForm):
             "tags",
         )
 
+    def clean_advanced(self) -> dict[str, Any]:
+        """A cleared JSON box submits null, which the column rejects: store an empty object."""
+        return self.cleaned_data["advanced"] or {}
+
 
 class ZFSVolumeForm(NetBoxModelForm):
     pool: DynamicModelChoiceField = DynamicModelChoiceField(queryset=ZFSPool.objects.all())
@@ -258,6 +268,10 @@ class ZFSVolumeForm(NetBoxModelForm):
             "advanced",
             "tags",
         )
+
+    def clean_advanced(self) -> dict[str, Any]:
+        """A cleared JSON box submits null, which the column rejects: store an empty object."""
+        return self.cleaned_data["advanced"] or {}
 
 
 class ZFSPoolFilterForm(NetBoxModelFilterSetForm):

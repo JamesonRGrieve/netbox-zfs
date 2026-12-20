@@ -145,9 +145,13 @@ class ParseTest(TestCase):
     def test_unknown_code_never_scrubbed_and_undated(self) -> None:
         r = results(T1, pool={"health": -1, "scrub_end_seconds": 0, "bogus": 5})
         r["zfs_pool_metric"].append(sample("zfs_pool_metric", 1, pool_guid="UNDATED", field="health"))
+        # A member of no drive, and a capture time of no pool.
+        r["zfs_member_metric"].append(sample("zfs_member_metric", 1, pool_guid=GUID, partition="1", field="state"))
+        r["zfs_captured_at_seconds"].append(sample("zfs_captured_at_seconds", 1))
         pools = sync.parse(r)
         self.assertEqual(set(pools), {GUID})
         self.assertEqual(pools[GUID].values, {"health": "", "scrub_end": None})
+        self.assertEqual(pools[GUID].members, {})
 
 
 class ApplyTest(TestCase):
