@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from typing import ClassVar
+from __future__ import annotations
+
+from typing import Any
 
 from dcim.api.serializers import DeviceSerializer
 from netbox.api.serializers import NetBoxModelSerializer
@@ -20,12 +22,12 @@ from ..models import (
 
 
 class ZFSPoolSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_zfs-api:zfspool-detail")
+    url: Any = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_zfs-api:zfspool-detail")
     host: DeviceSerializer = DeviceSerializer(nested=True, required=False, allow_null=True)
 
     class Meta:
         model = ZFSPool
-        fields: ClassVar[tuple[str, ...]] = (
+        fields: tuple[str, ...] = (
             "id",
             "url",
             "display",
@@ -42,16 +44,16 @@ class ZFSPoolSerializer(NetBoxModelSerializer):
             "created",
             "last_updated",
         )
-        brief_fields: ClassVar[tuple[str, ...]] = ("id", "url", "display", "name", "pool_guid")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "name", "pool_guid")
 
 
 class ZFSVdevSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_zfs-api:zfsvdev-detail")
+    url: Any = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_zfs-api:zfsvdev-detail")
     pool: ZFSPoolSerializer = ZFSPoolSerializer(nested=True)
 
     class Meta:
         model = ZFSVdev
-        fields: ClassVar[tuple[str, ...]] = (
+        fields: tuple[str, ...] = (
             "id",
             "url",
             "display",
@@ -65,17 +67,17 @@ class ZFSVdevSerializer(NetBoxModelSerializer):
             "created",
             "last_updated",
         )
-        brief_fields: ClassVar[tuple[str, ...]] = ("id", "url", "display", "pool", "vdev_class", "redundancy")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "pool", "vdev_class", "redundancy")
 
 
 class ZFSVdevMemberSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_zfs-api:zfsvdevmember-detail")
+    url: Any = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_zfs-api:zfsvdevmember-detail")
     vdev: ZFSVdevSerializer = ZFSVdevSerializer(nested=True)
     partition: PartitionSerializer = PartitionSerializer(nested=True)
 
     class Meta:
         model = ZFSVdevMember
-        fields: ClassVar[tuple[str, ...]] = (
+        fields: tuple[str, ...] = (
             "id",
             "url",
             "display",
@@ -88,17 +90,17 @@ class ZFSVdevMemberSerializer(NetBoxModelSerializer):
             "created",
             "last_updated",
         )
-        brief_fields: ClassVar[tuple[str, ...]] = ("id", "url", "display", "vdev", "partition")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "vdev", "partition")
 
 
 class ZFSDatasetSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_zfs-api:zfsdataset-detail")
+    url: Any = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_zfs-api:zfsdataset-detail")
     pool: ZFSPoolSerializer = ZFSPoolSerializer(nested=True)
     # `parent` is left as the default PK field to avoid recursive self-nesting.
 
     class Meta:
         model = ZFSDataset
-        fields: ClassVar[tuple[str, ...]] = (
+        fields: tuple[str, ...] = (
             "id",
             "url",
             "display",
@@ -163,17 +165,17 @@ class ZFSDatasetSerializer(NetBoxModelSerializer):
             "created",
             "last_updated",
         )
-        brief_fields: ClassVar[tuple[str, ...]] = ("id", "url", "display", "name")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "name")
 
 
 class ZFSVolumeSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_zfs-api:zfsvolume-detail")
+    url: Any = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_zfs-api:zfsvolume-detail")
     pool: ZFSPoolSerializer = ZFSPoolSerializer(nested=True)
-    parent = ZFSDatasetSerializer(nested=True, required=False, allow_null=True)
+    parent: ZFSDatasetSerializer = ZFSDatasetSerializer(nested=True, required=False, allow_null=True)
 
     class Meta:
         model = ZFSVolume
-        fields: ClassVar[tuple[str, ...]] = (
+        fields: tuple[str, ...] = (
             "id",
             "url",
             "display",
@@ -212,16 +214,16 @@ class ZFSVolumeSerializer(NetBoxModelSerializer):
             "created",
             "last_updated",
         )
-        brief_fields: ClassVar[tuple[str, ...]] = ("id", "url", "display", "name", "volsize")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "name", "volsize")
 
 
 class ZFSPoolHealthSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_zfs-api:zfspoolhealth-detail")
+    url: Any = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_zfs-api:zfspoolhealth-detail")
     pool: ZFSPoolSerializer = ZFSPoolSerializer(nested=True)
 
     class Meta:
         model = ZFSPoolHealth
-        fields: ClassVar[tuple[str, ...]] = (
+        fields: tuple[str, ...] = (
             "id",
             "url",
             "display",
@@ -242,16 +244,16 @@ class ZFSPoolHealthSerializer(NetBoxModelSerializer):
             "created",
             "last_updated",
         )
-        brief_fields: ClassVar[tuple[str, ...]] = ("id", "url", "display", "pool", "captured_at", "health")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "pool", "captured_at", "health")
 
 
 class ZFSPoolHealthReadingSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_zfs-api:zfspoolhealthreading-detail")
+    url: Any = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_zfs-api:zfspoolhealthreading-detail")
     pool: ZFSPoolSerializer = ZFSPoolSerializer(nested=True)
 
     class Meta:
         model = ZFSPoolHealthReading
-        fields: ClassVar[tuple[str, ...]] = (
+        fields: tuple[str, ...] = (
             "id",
             "url",
             "display",
@@ -272,16 +274,16 @@ class ZFSPoolHealthReadingSerializer(NetBoxModelSerializer):
             "created",
             "last_updated",
         )
-        brief_fields: ClassVar[tuple[str, ...]] = ("id", "url", "display", "pool", "captured_at", "health")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "pool", "captured_at", "health")
 
 
 class ZFSVdevMemberHealthSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_zfs-api:zfsvdevmemberhealth-detail")
+    url: Any = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_zfs-api:zfsvdevmemberhealth-detail")
     member: ZFSVdevMemberSerializer = ZFSVdevMemberSerializer(nested=True)
 
     class Meta:
         model = ZFSVdevMemberHealth
-        fields: ClassVar[tuple[str, ...]] = (
+        fields: tuple[str, ...] = (
             "id",
             "url",
             "display",
@@ -297,16 +299,18 @@ class ZFSVdevMemberHealthSerializer(NetBoxModelSerializer):
             "created",
             "last_updated",
         )
-        brief_fields: ClassVar[tuple[str, ...]] = ("id", "url", "display", "member", "captured_at", "state")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "member", "captured_at", "state")
 
 
 class ZFSVdevMemberHealthReadingSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_zfs-api:zfsvdevmemberhealthreading-detail")
+    url: Any = serializers.HyperlinkedIdentityField(
+        view_name="plugins-api:netbox_zfs-api:zfsvdevmemberhealthreading-detail"
+    )
     member: ZFSVdevMemberSerializer = ZFSVdevMemberSerializer(nested=True)
 
     class Meta:
         model = ZFSVdevMemberHealthReading
-        fields: ClassVar[tuple[str, ...]] = (
+        fields: tuple[str, ...] = (
             "id",
             "url",
             "display",
@@ -322,4 +326,4 @@ class ZFSVdevMemberHealthReadingSerializer(NetBoxModelSerializer):
             "created",
             "last_updated",
         )
-        brief_fields: ClassVar[tuple[str, ...]] = ("id", "url", "display", "member", "captured_at", "state")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "member", "captured_at", "state")

@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any, ClassVar
 
 from django.db import models
+from django.db.models import QuerySet
 from django.urls import reverse
 from netbox.models import NetBoxModel
 
@@ -92,8 +93,6 @@ def reading_time(captured_at: Any) -> str:
 
 if TYPE_CHECKING:
     from datetime import datetime
-
-    from django.db.models import QuerySet
 
 
 class ZFSPool(NetBoxModel):
