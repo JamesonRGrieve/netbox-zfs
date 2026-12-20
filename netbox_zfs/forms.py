@@ -25,7 +25,7 @@ from .models import (
 
 
 class ZFSPoolForm(NetBoxModelForm):
-    host = DynamicModelChoiceField(queryset=Device.objects.all(), required=False)
+    host: DynamicModelChoiceField = DynamicModelChoiceField(queryset=Device.objects.all(), required=False)
 
     fieldsets = (
         FieldSet("name", "pool_guid", "host", "comment", name="Pool"),
@@ -38,7 +38,7 @@ class ZFSPoolForm(NetBoxModelForm):
 
 
 class ZFSVdevForm(NetBoxModelForm):
-    pool = DynamicModelChoiceField(queryset=ZFSPool.objects.all())
+    pool: DynamicModelChoiceField = DynamicModelChoiceField(queryset=ZFSPool.objects.all())
 
     fieldsets = (FieldSet("pool", "vdev_class", "redundancy", "index", "draid_config", name="Vdev"),)
 
@@ -48,8 +48,8 @@ class ZFSVdevForm(NetBoxModelForm):
 
 
 class ZFSVdevMemberForm(NetBoxModelForm):
-    vdev = DynamicModelChoiceField(queryset=ZFSVdev.objects.all())
-    partition = DynamicModelChoiceField(queryset=Partition.objects.all())
+    vdev: DynamicModelChoiceField = DynamicModelChoiceField(queryset=ZFSVdev.objects.all())
+    partition: DynamicModelChoiceField = DynamicModelChoiceField(queryset=Partition.objects.all())
 
     fieldsets = (FieldSet("vdev", "partition", "device_link_type", "whole_disk", name="Member"),)
 
@@ -59,8 +59,8 @@ class ZFSVdevMemberForm(NetBoxModelForm):
 
 
 class ZFSDatasetForm(NetBoxModelForm):
-    pool = DynamicModelChoiceField(queryset=ZFSPool.objects.all())
-    parent = DynamicModelChoiceField(queryset=ZFSDataset.objects.all(), required=False)
+    pool: DynamicModelChoiceField = DynamicModelChoiceField(queryset=ZFSPool.objects.all())
+    parent: DynamicModelChoiceField = DynamicModelChoiceField(queryset=ZFSDataset.objects.all(), required=False)
 
     fieldsets = (
         FieldSet("pool", "parent", "name", name="Dataset"),
@@ -190,8 +190,8 @@ class ZFSDatasetForm(NetBoxModelForm):
 
 
 class ZFSVolumeForm(NetBoxModelForm):
-    pool = DynamicModelChoiceField(queryset=ZFSPool.objects.all())
-    parent = DynamicModelChoiceField(queryset=ZFSDataset.objects.all(), required=False)
+    pool: DynamicModelChoiceField = DynamicModelChoiceField(queryset=ZFSPool.objects.all())
+    parent: DynamicModelChoiceField = DynamicModelChoiceField(queryset=ZFSDataset.objects.all(), required=False)
 
     fieldsets = (
         FieldSet("pool", "parent", "name", "volsize", "volblocksize", "volmode", "snapdev", name="Volume"),
@@ -260,41 +260,57 @@ class ZFSVolumeForm(NetBoxModelForm):
 
 class ZFSPoolFilterForm(NetBoxModelFilterSetForm):
     model = ZFSPool
-    host_id = DynamicModelMultipleChoiceField(queryset=Device.objects.all(), required=False, label="Host")
-    tag = TagFilterField(ZFSPool)
+    host_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=Device.objects.all(), required=False, label="Host"
+    )
+    tag: TagFilterField = TagFilterField(ZFSPool)
 
 
 class ZFSVdevFilterForm(NetBoxModelFilterSetForm):
     model = ZFSVdev
-    pool_id = DynamicModelMultipleChoiceField(queryset=ZFSPool.objects.all(), required=False, label="Pool")
-    vdev_class = forms.MultipleChoiceField(choices=VdevClassChoices, required=False)
-    redundancy = forms.MultipleChoiceField(choices=VdevRedundancyChoices, required=False)
-    tag = TagFilterField(ZFSVdev)
+    pool_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=ZFSPool.objects.all(), required=False, label="Pool"
+    )
+    vdev_class: forms.MultipleChoiceField = forms.MultipleChoiceField(choices=VdevClassChoices, required=False)
+    redundancy: forms.MultipleChoiceField = forms.MultipleChoiceField(choices=VdevRedundancyChoices, required=False)
+    tag: TagFilterField = TagFilterField(ZFSVdev)
 
 
 class ZFSVdevMemberFilterForm(NetBoxModelFilterSetForm):
     model = ZFSVdevMember
-    vdev_id = DynamicModelMultipleChoiceField(queryset=ZFSVdev.objects.all(), required=False, label="Vdev")
-    partition_id = DynamicModelMultipleChoiceField(queryset=Partition.objects.all(), required=False, label="Partition")
-    tag = TagFilterField(ZFSVdevMember)
+    vdev_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=ZFSVdev.objects.all(), required=False, label="Vdev"
+    )
+    partition_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=Partition.objects.all(), required=False, label="Partition"
+    )
+    tag: TagFilterField = TagFilterField(ZFSVdevMember)
 
 
 class ZFSDatasetFilterForm(NetBoxModelFilterSetForm):
     model = ZFSDataset
-    pool_id = DynamicModelMultipleChoiceField(queryset=ZFSPool.objects.all(), required=False, label="Pool")
-    parent_id = DynamicModelMultipleChoiceField(queryset=ZFSDataset.objects.all(), required=False, label="Parent")
-    tag = TagFilterField(ZFSDataset)
+    pool_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=ZFSPool.objects.all(), required=False, label="Pool"
+    )
+    parent_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=ZFSDataset.objects.all(), required=False, label="Parent"
+    )
+    tag: TagFilterField = TagFilterField(ZFSDataset)
 
 
 class ZFSVolumeFilterForm(NetBoxModelFilterSetForm):
     model = ZFSVolume
-    pool_id = DynamicModelMultipleChoiceField(queryset=ZFSPool.objects.all(), required=False, label="Pool")
-    parent_id = DynamicModelMultipleChoiceField(queryset=ZFSDataset.objects.all(), required=False, label="Parent")
-    tag = TagFilterField(ZFSVolume)
+    pool_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=ZFSPool.objects.all(), required=False, label="Pool"
+    )
+    parent_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=ZFSDataset.objects.all(), required=False, label="Parent"
+    )
+    tag: TagFilterField = TagFilterField(ZFSVolume)
 
 
 class ZFSPoolHealthForm(NetBoxModelForm):
-    pool = DynamicModelChoiceField(queryset=ZFSPool.objects.all())
+    pool: DynamicModelChoiceField = DynamicModelChoiceField(queryset=ZFSPool.objects.all())
 
     fieldsets = (
         FieldSet(
@@ -335,13 +351,15 @@ class ZFSPoolHealthForm(NetBoxModelForm):
 
 class ZFSPoolHealthFilterForm(NetBoxModelFilterSetForm):
     model = ZFSPoolHealth
-    pool_id = DynamicModelMultipleChoiceField(queryset=ZFSPool.objects.all(), required=False, label="Pool")
-    health = forms.MultipleChoiceField(choices=ZFSHealthChoices, required=False)
-    tag = TagFilterField(ZFSPoolHealth)
+    pool_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=ZFSPool.objects.all(), required=False, label="Pool"
+    )
+    health: forms.MultipleChoiceField = forms.MultipleChoiceField(choices=ZFSHealthChoices, required=False)
+    tag: TagFilterField = TagFilterField(ZFSPoolHealth)
 
 
 class ZFSPoolHealthReadingForm(NetBoxModelForm):
-    pool = DynamicModelChoiceField(queryset=ZFSPool.objects.all())
+    pool: DynamicModelChoiceField = DynamicModelChoiceField(queryset=ZFSPool.objects.all())
 
     fieldsets = (
         FieldSet(
@@ -382,13 +400,15 @@ class ZFSPoolHealthReadingForm(NetBoxModelForm):
 
 class ZFSPoolHealthReadingFilterForm(NetBoxModelFilterSetForm):
     model = ZFSPoolHealthReading
-    pool_id = DynamicModelMultipleChoiceField(queryset=ZFSPool.objects.all(), required=False, label="Pool")
-    health = forms.MultipleChoiceField(choices=ZFSHealthChoices, required=False)
-    tag = TagFilterField(ZFSPoolHealthReading)
+    pool_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=ZFSPool.objects.all(), required=False, label="Pool"
+    )
+    health: forms.MultipleChoiceField = forms.MultipleChoiceField(choices=ZFSHealthChoices, required=False)
+    tag: TagFilterField = TagFilterField(ZFSPoolHealthReading)
 
 
 class ZFSVdevMemberHealthForm(NetBoxModelForm):
-    member = DynamicModelChoiceField(queryset=ZFSVdevMember.objects.all())
+    member: DynamicModelChoiceField = DynamicModelChoiceField(queryset=ZFSVdevMember.objects.all())
 
     fieldsets = (
         FieldSet(
@@ -419,15 +439,15 @@ class ZFSVdevMemberHealthForm(NetBoxModelForm):
 
 class ZFSVdevMemberHealthFilterForm(NetBoxModelFilterSetForm):
     model = ZFSVdevMemberHealth
-    member_id = DynamicModelMultipleChoiceField(
+    member_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
         queryset=ZFSVdevMember.objects.all(), required=False, label="Vdev member"
     )
-    state = forms.MultipleChoiceField(choices=ZFSHealthChoices, required=False)
-    tag = TagFilterField(ZFSVdevMemberHealth)
+    state: forms.MultipleChoiceField = forms.MultipleChoiceField(choices=ZFSHealthChoices, required=False)
+    tag: TagFilterField = TagFilterField(ZFSVdevMemberHealth)
 
 
 class ZFSVdevMemberHealthReadingForm(NetBoxModelForm):
-    member = DynamicModelChoiceField(queryset=ZFSVdevMember.objects.all())
+    member: DynamicModelChoiceField = DynamicModelChoiceField(queryset=ZFSVdevMember.objects.all())
 
     fieldsets = (
         FieldSet(
@@ -458,8 +478,8 @@ class ZFSVdevMemberHealthReadingForm(NetBoxModelForm):
 
 class ZFSVdevMemberHealthReadingFilterForm(NetBoxModelFilterSetForm):
     model = ZFSVdevMemberHealthReading
-    member_id = DynamicModelMultipleChoiceField(
+    member_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
         queryset=ZFSVdevMember.objects.all(), required=False, label="Vdev member"
     )
-    state = forms.MultipleChoiceField(choices=ZFSHealthChoices, required=False)
-    tag = TagFilterField(ZFSVdevMemberHealthReading)
+    state: forms.MultipleChoiceField = forms.MultipleChoiceField(choices=ZFSHealthChoices, required=False)
+    tag: TagFilterField = TagFilterField(ZFSVdevMemberHealthReading)

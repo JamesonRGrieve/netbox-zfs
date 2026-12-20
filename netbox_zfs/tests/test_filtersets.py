@@ -42,15 +42,15 @@ class ZFSPoolFilterSetTest(TestCase):
     queryset = ZFSPool.objects.all()
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cls.host = create_test_device("h1")
         ZFSPool.objects.create(name="tank", host=cls.host, comment="primary")
         ZFSPool.objects.create(name="backup")
 
-    def test_host_id(self):
+    def test_host_id(self) -> None:
         self.assertEqual(ZFSPoolFilterSet({"host_id": [self.host.pk]}, self.queryset).qs.count(), 1)
 
-    def test_search(self):
+    def test_search(self) -> None:
         self.assertEqual(ZFSPoolFilterSet({"q": "tank"}, self.queryset).qs.count(), 1)
         self.assertEqual(ZFSPoolFilterSet({"q": "primary"}, self.queryset).qs.count(), 1)
 
@@ -59,7 +59,7 @@ class ZFSVdevFilterSetTest(TestCase):
     queryset = ZFSVdev.objects.all()
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cls.pool = ZFSPool.objects.create(name="tank")
         cls.pool2 = ZFSPool.objects.create(name="backup")
         ZFSVdev.objects.create(
@@ -70,16 +70,16 @@ class ZFSVdevFilterSetTest(TestCase):
         )
         ZFSVdev.objects.create(pool=cls.pool2, vdev_class=VdevClassChoices.DATA, index=0)
 
-    def test_pool_id(self):
+    def test_pool_id(self) -> None:
         self.assertEqual(ZFSVdevFilterSet({"pool_id": [self.pool.pk]}, self.queryset).qs.count(), 2)
 
-    def test_vdev_class(self):
+    def test_vdev_class(self) -> None:
         self.assertEqual(ZFSVdevFilterSet({"vdev_class": [VdevClassChoices.LOG]}, self.queryset).qs.count(), 1)
 
-    def test_redundancy(self):
+    def test_redundancy(self) -> None:
         self.assertEqual(ZFSVdevFilterSet({"redundancy": [VdevRedundancyChoices.MIRROR]}, self.queryset).qs.count(), 1)
 
-    def test_search_matches_pool_name(self):
+    def test_search_matches_pool_name(self) -> None:
         self.assertEqual(ZFSVdevFilterSet({"q": "tank"}, self.queryset).qs.count(), 2)
         self.assertEqual(ZFSVdevFilterSet({"q": "backup"}, self.queryset).qs.count(), 1)
         self.assertEqual(ZFSVdevFilterSet({"q": "absent"}, self.queryset).qs.count(), 0)
@@ -89,7 +89,7 @@ class ZFSVdevMemberFilterSetTest(TestCase):
     queryset = ZFSVdevMember.objects.all()
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         iit = _inv_type()
         asset = Asset.objects.create(inventoryitem_type=iit, serial="MF", status="stored")
         disk = Disk.objects.create(asset=asset, total_sectors=10_000_000)
@@ -110,13 +110,13 @@ class ZFSVdevMemberFilterSetTest(TestCase):
         ZFSVdevMember.objects.create(vdev=cls.vdev, partition=cls.parts[1])
         ZFSVdevMember.objects.create(vdev=cls.vdev2, partition=cls.parts[2])
 
-    def test_vdev_id(self):
+    def test_vdev_id(self) -> None:
         self.assertEqual(ZFSVdevMemberFilterSet({"vdev_id": [self.vdev.pk]}, self.queryset).qs.count(), 2)
 
-    def test_partition_id(self):
+    def test_partition_id(self) -> None:
         self.assertEqual(ZFSVdevMemberFilterSet({"partition_id": [self.parts[2].pk]}, self.queryset).qs.count(), 1)
 
-    def test_search_matches_pool_name(self):
+    def test_search_matches_pool_name(self) -> None:
         self.assertEqual(ZFSVdevMemberFilterSet({"q": "tank"}, self.queryset).qs.count(), 3)
         self.assertEqual(ZFSVdevMemberFilterSet({"q": "absent"}, self.queryset).qs.count(), 0)
 
@@ -125,7 +125,7 @@ class ZFSDatasetFilterSetTest(TestCase):
     queryset = ZFSDataset.objects.all()
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cls.pool = ZFSPool.objects.create(name="tank")
         pool2 = ZFSPool.objects.create(name="backup")
         ZFSDataset.objects.create(
@@ -138,17 +138,17 @@ class ZFSDatasetFilterSetTest(TestCase):
         ZFSDataset.objects.create(pool=cls.pool, name="tank/vm")
         ZFSDataset.objects.create(pool=pool2, name="backup/snap")
 
-    def test_pool_id(self):
+    def test_pool_id(self) -> None:
         self.assertEqual(ZFSDatasetFilterSet({"pool_id": [self.pool.pk]}, self.queryset).qs.count(), 2)
 
-    def test_search(self):
+    def test_search(self) -> None:
         self.assertEqual(ZFSDatasetFilterSet({"q": "tank/db"}, self.queryset).qs.count(), 1)
         self.assertEqual(ZFSDatasetFilterSet({"q": "/db"}, self.queryset).qs.count(), 1)
 
-    def test_search_matches_sharenfs(self):
+    def test_search_matches_sharenfs(self) -> None:
         self.assertEqual(ZFSDatasetFilterSet({"q": "192.168.5.130"}, self.queryset).qs.count(), 1)
 
-    def test_checksum_filter(self):
+    def test_checksum_filter(self) -> None:
         self.assertEqual(ZFSDatasetFilterSet({"checksum": "blake3"}, self.queryset).qs.count(), 1)
 
 
@@ -156,19 +156,19 @@ class ZFSVolumeFilterSetTest(TestCase):
     queryset = ZFSVolume.objects.all()
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cls.pool = ZFSPool.objects.create(name="tank")
         pool2 = ZFSPool.objects.create(name="backup")
         ZFSVolume.objects.create(pool=cls.pool, name="tank/vm/disk0", volsize="10G", volmode="dev", checksum="sha256")
         ZFSVolume.objects.create(pool=pool2, name="backup/vm/disk0", volsize="10G")
 
-    def test_pool_id(self):
+    def test_pool_id(self) -> None:
         self.assertEqual(ZFSVolumeFilterSet({"pool_id": [self.pool.pk]}, self.queryset).qs.count(), 1)
 
-    def test_search(self):
+    def test_search(self) -> None:
         self.assertEqual(ZFSVolumeFilterSet({"q": "tank/vm"}, self.queryset).qs.count(), 1)
 
-    def test_volmode_filter(self):
+    def test_volmode_filter(self) -> None:
         self.assertEqual(ZFSVolumeFilterSet({"volmode": "dev"}, self.queryset).qs.count(), 1)
 
 

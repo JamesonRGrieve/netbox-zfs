@@ -35,7 +35,7 @@ class ZFSPoolAPITest(*CRUD):
     bulk_update_data: ClassVar[Any] = {"comment": "bulk"}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         ZFSPool.objects.bulk_create([ZFSPool(name="p1"), ZFSPool(name="p2"), ZFSPool(name="p3")])
         cls.create_data = [
             {"name": "new1"},
@@ -50,7 +50,7 @@ class ZFSVdevAPITest(*CRUD):
     bulk_update_data: ClassVar[Any] = {"redundancy": "mirror"}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         pool = ZFSPool.objects.create(name="tank")
         ZFSVdev.objects.bulk_create(
             [
@@ -72,7 +72,7 @@ class ZFSVdevMemberAPITest(*CRUD):
     bulk_update_data: ClassVar[Any] = {"whole_disk": True}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         mfr = Manufacturer.objects.create(name="ACME", slug="acme")
         iit = InventoryItemType.objects.create(manufacturer=mfr, model="DM1", slug="dm1")
         asset = Asset.objects.create(inventoryitem_type=iit, serial="VM", status="stored")
@@ -109,7 +109,7 @@ class ZFSDatasetAPITest(*CRUD):
     bulk_update_data: ClassVar[Any] = {"compression": "lz4"}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         pool = ZFSPool.objects.create(name="tank")
         ZFSDataset.objects.bulk_create(
             [
@@ -143,7 +143,7 @@ class ZFSVolumeAPITest(*CRUD):
     bulk_update_data: ClassVar[Any] = {"compression": "zstd"}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         pool = ZFSPool.objects.create(name="tank")
         ZFSVolume.objects.bulk_create(
             [

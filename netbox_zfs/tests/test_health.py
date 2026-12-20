@@ -87,7 +87,7 @@ def results(
 
 
 class HistoryTest(TestCase):
-    def test_pool_and_member_saves_record_history(self):
+    def test_pool_and_member_saves_record_history(self) -> None:
         pool, (member, _) = topology()
         h = ZFSPoolHealth.objects.create(pool=pool, health="ONLINE", capacity_percent=93, captured_at=T1)
         h.capacity_percent, h.captured_at = 94, T2
@@ -102,7 +102,7 @@ class HistoryTest(TestCase):
         self.assertIn("/plugins/zfs/pool-health/", h.get_absolute_url())
         self.assertIn("/plugins/zfs/member-health-readings/", m.readings.get().get_absolute_url())
 
-    def test_no_capture_time_records_nothing_and_cascade(self):
+    def test_no_capture_time_records_nothing_and_cascade(self) -> None:
         pool, (member, _) = topology()
         ZFSPoolHealth.objects.create(pool=pool, health="ONLINE")
         self.assertFalse(ZFSPoolHealthReading.objects.exists())
@@ -112,7 +112,7 @@ class HistoryTest(TestCase):
 
 
 class ParseTest(TestCase):
-    def test_codes_times_and_members(self):
+    def test_codes_times_and_members(self) -> None:
         pools = sync.parse(
             results(
                 T1,
@@ -141,7 +141,7 @@ class ParseTest(TestCase):
             p.members, {("SER-1", 1): {"state": "ONLINE", "checksum_errors": 7}, ("SER 2", 1): {"state": "AVAIL"}}
         )
 
-    def test_unknown_code_never_scrubbed_and_undated(self):
+    def test_unknown_code_never_scrubbed_and_undated(self) -> None:
         r = results(T1, pool={"health": -1, "scrub_end_seconds": 0, "bogus": 5})
         r["zfs_pool_metric"].append(sample("zfs_pool_metric", 1, pool_guid="UNDATED", field="health"))
         pools = sync.parse(r)
@@ -150,7 +150,7 @@ class ParseTest(TestCase):
 
 
 class ApplyTest(TestCase):
-    def test_writes_pool_and_members_and_reports_gaps(self):
+    def test_writes_pool_and_members_and_reports_gaps(self) -> None:
         pool, (m1, _m2) = topology()
         r = sync.apply(
             sync.parse(
@@ -185,7 +185,7 @@ class ApplyTest(TestCase):
             list(ZFSVdevMemberHealth.objects.get(member=m1).readings.values_list("checksum_errors", flat=True)), [5, 2]
         )
 
-    def test_ambiguous_member(self):
+    def test_ambiguous_member(self) -> None:
         pool, (m1, _) = topology()
         spare = ZFSVdev.objects.create(pool=pool, vdev_class="spare", index=0, redundancy="stripe")
         ZFSVdevMember.objects.create(vdev=spare, partition=m1.partition)
@@ -202,7 +202,7 @@ def merged(*parts: dict[str, list[dict[str, Any]]]) -> dict[str, list[dict[str, 
 
 
 class ConfigTest(TestCase):
-    def test_env(self):
+    def test_env(self) -> None:
         self.assertIsNone(sync.OpenObserveConfig.from_env({}))
         env = {
             f"NETBOX_ZFS_OPENOBSERVE_{k}": v for k, v in (("URL", "http://o2"), ("USERNAME", "u"), ("PASSWORD", "p"))
@@ -216,7 +216,7 @@ class PoolHealthReadingAPITest(*CRUD):
     bulk_update_data: ClassVar[Any] = {"health": "DEGRADED"}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         pool, _ = topology()
         ZFSPoolHealthReading.objects.bulk_create(
             [
@@ -242,7 +242,7 @@ class MemberHealthAPITest(*CRUD):
     bulk_update_data: ClassVar[Any] = {"state": "FAULTED"}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         _, members = topology(serials=[f"S{i}" for i in range(6)])
         ZFSVdevMemberHealth.objects.bulk_create([ZFSVdevMemberHealth(member=m, state="ONLINE") for m in members[:3]])
         cls.create_data = [
@@ -255,11 +255,11 @@ class MemberHealthAPITest(*CRUD):
 class PoolHealthViewTest(ViewTestCases.GetObjectViewTestCase, ViewTestCases.ListObjectsViewTestCase):
     model = ZFSPoolHealth
 
-    def _get_base_url(self):
+    def _get_base_url(self) -> str:
         return "plugins:netbox_zfs:zfspoolhealth_{}"
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         for i, guid in enumerate(("1", "2", "3")):
             pool, _ = topology(serials=[f"V{i}"], guid=guid, name=f"p{i}")
             ZFSPoolHealth.objects.create(pool=pool, health="ONLINE", capacity_percent=90, captured_at=T1)
@@ -267,7 +267,7 @@ class PoolHealthViewTest(ViewTestCases.GetObjectViewTestCase, ViewTestCases.List
         cls.health.capacity_percent, cls.health.captured_at = 91, T2
         cls.health.save()
 
-    def test_history_panel_and_pool_page(self):
+    def test_history_panel_and_pool_page(self) -> None:
         self.add_permissions("netbox_zfs.view_zfspoolhealth", "netbox_zfs.view_zfspool")
         r = self.client.get(self.health.get_absolute_url())
         self.assertHttpStatus(r, 200)
@@ -281,11 +281,11 @@ class PoolHealthViewTest(ViewTestCases.GetObjectViewTestCase, ViewTestCases.List
 class MemberHealthReadingViewTest(ViewTestCases.GetObjectViewTestCase, ViewTestCases.ListObjectsViewTestCase):
     model = ZFSVdevMemberHealthReading
 
-    def _get_base_url(self):
+    def _get_base_url(self) -> str:
         return "plugins:netbox_zfs:zfsvdevmemberhealthreading_{}"
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         _, (m, _) = topology()
         for day in (1, 2, 3):
             ZFSVdevMemberHealthReading.objects.create(
@@ -301,7 +301,7 @@ class OpenObserveEndToEndTest(TestCase):
     """Ingest ZFS series into a real OpenObserve, then run the job: the health lands in NetBox."""
 
     @classmethod
-    def setUpClass(cls):
+    def setUpClass(cls) -> None:
         super().setUpClass()
         now_ms = int(time.time() * 1000)
         base = {"__type__": "gauge", "host": "backup", "pool_guid": "424242", "_timestamp": now_ms}
@@ -337,7 +337,7 @@ class OpenObserveEndToEndTest(TestCase):
             assert resp.status == 200, resp.status
         time.sleep(5)  # OpenObserve makes ingested rows queryable after its in-memory flush
 
-    def test_job_syncs_from_openobserve(self):
+    def test_job_syncs_from_openobserve(self) -> None:
         pool, (member,) = topology(serials=["E2E-1"], guid="424242", name="e2e")
         env = {f"NETBOX_ZFS_OPENOBSERVE_{k}": v for k, v in ENV.items()}
         old = {k: os.environ.get(k) for k in env}

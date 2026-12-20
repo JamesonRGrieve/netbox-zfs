@@ -1,7 +1,14 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Choice sets for the ZFS model. Values match `zpool`/`zfs` property tokens verbatim."""
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any, ClassVar
+
 from utilities.choices import ChoiceSet
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 
 class VdevClassChoices(ChoiceSet):
@@ -14,7 +21,7 @@ class VdevClassChoices(ChoiceSet):
     SPARE = "spare"
     SPECIAL = "special"
     DEDUP = "dedup"
-    CHOICES = (
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = (
         (DATA, "Data", "blue"),
         (LOG, "Log (SLOG)", "cyan"),
         (CACHE, "Cache (L2ARC)", "teal"),
@@ -35,7 +42,7 @@ class VdevRedundancyChoices(ChoiceSet):
     DRAID1 = "draid1"
     DRAID2 = "draid2"
     DRAID3 = "draid3"
-    CHOICES = (
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = (
         (STRIPE, "Stripe (single / no redundancy)"),
         (MIRROR, "Mirror"),
         (RAIDZ1, "RAIDZ1"),
@@ -55,7 +62,7 @@ class DeviceLinkTypeChoices(ChoiceSet):
     BY_PATH = "by-path"
     BY_VDEV = "by-vdev"
     DEV = "dev"
-    CHOICES = (
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = (
         (BY_ID, "/dev/disk/by-id"),
         (BY_PARTUUID, "/dev/disk/by-partuuid"),
         (BY_PATH, "/dev/disk/by-path"),
@@ -69,7 +76,7 @@ class ZFSOnOffChoices(ChoiceSet):
 
     ON = "on"
     OFF = "off"
-    CHOICES = ((ON, "On"), (OFF, "Off"))
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = ((ON, "On"), (OFF, "Off"))
 
 
 class ZFSCompressionChoices(ChoiceSet):
@@ -80,7 +87,7 @@ class ZFSCompressionChoices(ChoiceSet):
     GZIP = "gzip"
     ZLE = "zle"
     LZJB = "lzjb"
-    CHOICES = (
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = (
         (OFF, "off"),
         (ON, "on"),
         (LZ4, "lz4"),
@@ -95,14 +102,14 @@ class ZFSDedupChoices(ChoiceSet):
     OFF = "off"
     ON = "on"
     VERIFY = "verify"
-    CHOICES = ((OFF, "off"), (ON, "on"), (VERIFY, "verify"))
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = ((OFF, "off"), (ON, "on"), (VERIFY, "verify"))
 
 
 class ZFSCanmountChoices(ChoiceSet):
     ON = "on"
     OFF = "off"
     NOAUTO = "noauto"
-    CHOICES = ((ON, "on"), (OFF, "off"), (NOAUTO, "noauto"))
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = ((ON, "on"), (OFF, "off"), (NOAUTO, "noauto"))
 
 
 class ZFSEncryptionChoices(ChoiceSet):
@@ -114,7 +121,7 @@ class ZFSEncryptionChoices(ChoiceSet):
     AES_256_CCM = "aes-256-ccm"
     AES_192_CCM = "aes-192-ccm"
     AES_128_CCM = "aes-128-ccm"
-    CHOICES = (
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = (
         (OFF, "off"),
         (ON, "on (default)"),
         (AES_256_GCM, "aes-256-gcm"),
@@ -130,11 +137,11 @@ class ZFSKeyformatChoices(ChoiceSet):
     PASSPHRASE = "passphrase"
     RAW = "raw"
     HEX = "hex"
-    CHOICES = ((PASSPHRASE, "passphrase"), (RAW, "raw"), (HEX, "hex"))
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = ((PASSPHRASE, "passphrase"), (RAW, "raw"), (HEX, "hex"))
 
 
 class ZFSChecksumChoices(ChoiceSet):
-    CHOICES = (
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = (
         ("on", "on"),
         ("off", "off"),
         ("fletcher2", "fletcher2"),
@@ -151,15 +158,15 @@ class ZFSChecksumChoices(ChoiceSet):
 class ZFSXattrChoices(ChoiceSet):
     """`xattr` storage style. `sa` = system-attribute (preferred on Linux); `dir` = `on`."""
 
-    CHOICES = (("on", "on"), ("off", "off"), ("sa", "sa"), ("dir", "dir"))
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = (("on", "on"), ("off", "off"), ("sa", "sa"), ("dir", "dir"))
 
 
 class ZFSAclTypeChoices(ChoiceSet):
-    CHOICES = (("off", "off"), ("nfsv4", "nfsv4"), ("posix", "posix"))
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = (("off", "off"), ("nfsv4", "nfsv4"), ("posix", "posix"))
 
 
 class ZFSAclInheritChoices(ChoiceSet):
-    CHOICES = (
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = (
         ("discard", "discard"),
         ("noallow", "noallow"),
         ("restricted", "restricted"),
@@ -169,7 +176,7 @@ class ZFSAclInheritChoices(ChoiceSet):
 
 
 class ZFSAclModeChoices(ChoiceSet):
-    CHOICES = (
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = (
         ("discard", "discard"),
         ("groupmask", "groupmask"),
         ("passthrough", "passthrough"),
@@ -178,31 +185,40 @@ class ZFSAclModeChoices(ChoiceSet):
 
 
 class ZFSSyncChoices(ChoiceSet):
-    CHOICES = (("standard", "standard"), ("always", "always"), ("disabled", "disabled"))
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = (
+        ("standard", "standard"),
+        ("always", "always"),
+        ("disabled", "disabled"),
+    )
 
 
 class ZFSLogbiasChoices(ChoiceSet):
-    CHOICES = (("latency", "latency"), ("throughput", "throughput"))
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = (("latency", "latency"), ("throughput", "throughput"))
 
 
 class ZFSSnapdirChoices(ChoiceSet):
     """`snapdir` (filesystem) and `snapdev` (volume) share the hidden/visible tokens."""
 
-    CHOICES = (("hidden", "hidden"), ("visible", "visible"))
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = (("hidden", "hidden"), ("visible", "visible"))
 
 
 class ZFSCacheChoices(ChoiceSet):
     """`primarycache` / `secondarycache` (ARC / L2ARC) caching policy."""
 
-    CHOICES = (("all", "all"), ("none", "none"), ("metadata", "metadata"))
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = (("all", "all"), ("none", "none"), ("metadata", "metadata"))
 
 
 class ZFSRedundantMetadataChoices(ChoiceSet):
-    CHOICES = (("all", "all"), ("most", "most"), ("some", "some"), ("none", "none"))
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = (
+        ("all", "all"),
+        ("most", "most"),
+        ("some", "some"),
+        ("none", "none"),
+    )
 
 
 class ZFSDnodeSizeChoices(ChoiceSet):
-    CHOICES = (
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = (
         ("legacy", "legacy"),
         ("auto", "auto"),
         ("1k", "1k"),
@@ -216,13 +232,17 @@ class ZFSDnodeSizeChoices(ChoiceSet):
 class ZFSCasesensitivityChoices(ChoiceSet):
     """Create-time only; immutable afterwards."""
 
-    CHOICES = (("sensitive", "sensitive"), ("insensitive", "insensitive"), ("mixed", "mixed"))
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = (
+        ("sensitive", "sensitive"),
+        ("insensitive", "insensitive"),
+        ("mixed", "mixed"),
+    )
 
 
 class ZFSNormalizationChoices(ChoiceSet):
     """Create-time only; immutable afterwards."""
 
-    CHOICES = (
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = (
         ("none", "none"),
         ("formC", "formC"),
         ("formD", "formD"),
@@ -232,7 +252,7 @@ class ZFSNormalizationChoices(ChoiceSet):
 
 
 class ZFSVolModeChoices(ChoiceSet):
-    CHOICES = (
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = (
         ("default", "default"),
         ("full", "full"),
         ("geom", "geom"),
@@ -255,7 +275,7 @@ class ZFSHealthChoices(ChoiceSet):
     AVAIL = "AVAIL"
     INUSE = "INUSE"
     CODES = (ONLINE, DEGRADED, FAULTED, OFFLINE, UNAVAIL, REMOVED, SUSPENDED, AVAIL, INUSE)
-    CHOICES = (
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = (
         (ONLINE, "Online", "green"),
         (DEGRADED, "Degraded", "orange"),
         (FAULTED, "Faulted", "red"),
@@ -277,7 +297,7 @@ class ZFSScanStateChoices(ChoiceSet):
     FINISHED = "FINISHED"
     CANCELED = "CANCELED"
     CODES = (NONE, SCANNING, FINISHED, CANCELED)
-    CHOICES = (
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = (
         (NONE, "Never", "gray"),
         (SCANNING, "In progress", "blue"),
         (FINISHED, "Finished", "green"),

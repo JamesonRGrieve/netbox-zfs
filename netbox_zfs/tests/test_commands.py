@@ -16,7 +16,7 @@ from netbox_zfs.models import ZFSPool, ZFSVdev, ZFSVdevMember
 
 class BackfillZFSCommandTest(TestCase):
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         mfr = Manufacturer.objects.create(name="ACME", slug="acme")
         iit = InventoryItemType.objects.create(manufacturer=mfr, model="DM1", slug="dm1")
         cls.a1 = Asset.objects.create(
@@ -46,12 +46,12 @@ class BackfillZFSCommandTest(TestCase):
         call_command("backfill_zfs_from_inventory", *args, stdout=out, stderr=StringIO())
         return out.getvalue()
 
-    def test_dry_run_writes_nothing(self):
+    def test_dry_run_writes_nothing(self) -> None:
         self._run("--dry-run")
         self.assertEqual(ZFSPool.objects.count(), 0)
         self.assertEqual(Disk.objects.count(), 0)
 
-    def test_backfill_creates_topology(self):
+    def test_backfill_creates_topology(self) -> None:
         self._run()
         self.assertEqual(ZFSPool.objects.filter(name="tank").count(), 1)
         self.assertEqual(ZFSVdev.objects.count(), 2)  # one data vdev (raidz2-0) + one spare vdev
@@ -61,11 +61,11 @@ class BackfillZFSCommandTest(TestCase):
         self.assertEqual(ZFSVdev.objects.get(vdev_class="data").redundancy, "raidz2")
         self.assertEqual(Disk.objects.get(asset=self.a1).total_sectors, 1000 * 1_000_000_000 // 512)
 
-    def test_skips_assets_without_zpool(self):
+    def test_skips_assets_without_zpool(self) -> None:
         self._run()
         self.assertFalse(Disk.objects.filter(asset=self.a_none).exists())
 
-    def test_idempotent(self):
+    def test_idempotent(self) -> None:
         self._run()
         self._run()
         self.assertEqual(ZFSPool.objects.count(), 1)
@@ -73,7 +73,7 @@ class BackfillZFSCommandTest(TestCase):
         self.assertEqual(ZFSVdevMember.objects.count(), 3)
         self.assertEqual(Partition.objects.count(), 3)
 
-    def test_deprecate_fields(self):
+    def test_deprecate_fields(self) -> None:
         CustomField.objects.create(name="zpool", type="text")
         CustomField.objects.create(name="vdev", type="text")
         CustomField.objects.create(name="vdev_role", type="text")

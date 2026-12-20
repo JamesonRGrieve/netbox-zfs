@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+from typing import ClassVar
+
 import django_tables2 as tables
 from netbox.tables import NetBoxTable, columns
 
@@ -17,12 +19,12 @@ from .models import (
 
 class ZFSPoolTable(NetBoxTable):
     name = tables.Column(linkify=True)
-    host = tables.Column(linkify=True)
-    tags = columns.TagColumn(url_name="plugins:netbox_zfs:zfspool_list")
+    host: tables.Column = tables.Column(linkify=True)
+    tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_zfs:zfspool_list")
 
     class Meta(NetBoxTable.Meta):
         model = ZFSPool
-        fields = (
+        fields: ClassVar[tuple[str, ...]] = (
             "pk",
             "id",
             "name",
@@ -36,40 +38,60 @@ class ZFSPoolTable(NetBoxTable):
             "created",
             "last_updated",
         )
-        default_columns = ("name", "host", "pool_guid", "ashift")
+        default_columns: ClassVar[tuple[str, ...]] = ("name", "host", "pool_guid", "ashift")
 
 
 class ZFSVdevTable(NetBoxTable):
-    pool = tables.Column(linkify=True)
-    vdev_class = columns.ChoiceFieldColumn()
-    tags = columns.TagColumn(url_name="plugins:netbox_zfs:zfsvdev_list")
+    pool: tables.Column = tables.Column(linkify=True)
+    vdev_class: columns.ChoiceFieldColumn = columns.ChoiceFieldColumn()
+    tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_zfs:zfsvdev_list")
 
     class Meta(NetBoxTable.Meta):
         model = ZFSVdev
-        fields = ("pk", "id", "pool", "vdev_class", "redundancy", "index", "tags", "created", "last_updated")
-        default_columns = ("pool", "vdev_class", "redundancy", "index")
+        fields: ClassVar[tuple[str, ...]] = (
+            "pk",
+            "id",
+            "pool",
+            "vdev_class",
+            "redundancy",
+            "index",
+            "tags",
+            "created",
+            "last_updated",
+        )
+        default_columns: ClassVar[tuple[str, ...]] = ("pool", "vdev_class", "redundancy", "index")
 
 
 class ZFSVdevMemberTable(NetBoxTable):
-    vdev = tables.Column(linkify=True)
-    partition = tables.Column(linkify=True)
-    tags = columns.TagColumn(url_name="plugins:netbox_zfs:zfsvdevmember_list")
+    vdev: tables.Column = tables.Column(linkify=True)
+    partition: tables.Column = tables.Column(linkify=True)
+    tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_zfs:zfsvdevmember_list")
 
     class Meta(NetBoxTable.Meta):
         model = ZFSVdevMember
-        fields = ("pk", "id", "vdev", "partition", "device_link_type", "whole_disk", "tags", "created", "last_updated")
-        default_columns = ("vdev", "partition", "device_link_type", "whole_disk")
+        fields: ClassVar[tuple[str, ...]] = (
+            "pk",
+            "id",
+            "vdev",
+            "partition",
+            "device_link_type",
+            "whole_disk",
+            "tags",
+            "created",
+            "last_updated",
+        )
+        default_columns: ClassVar[tuple[str, ...]] = ("vdev", "partition", "device_link_type", "whole_disk")
 
 
 class ZFSDatasetTable(NetBoxTable):
     name = tables.Column(linkify=True)
-    pool = tables.Column(linkify=True)
-    parent = tables.Column(linkify=True)
-    tags = columns.TagColumn(url_name="plugins:netbox_zfs:zfsdataset_list")
+    pool: tables.Column = tables.Column(linkify=True)
+    parent: tables.Column = tables.Column(linkify=True)
+    tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_zfs:zfsdataset_list")
 
     class Meta(NetBoxTable.Meta):
         model = ZFSDataset
-        fields = (
+        fields: ClassVar[tuple[str, ...]] = (
             "pk",
             "id",
             "pool",
@@ -131,18 +153,18 @@ class ZFSDatasetTable(NetBoxTable):
             "created",
             "last_updated",
         )
-        default_columns = ("name", "pool", "compression", "mountpoint", "quota", "sharenfs")
+        default_columns: ClassVar[tuple[str, ...]] = ("name", "pool", "compression", "mountpoint", "quota", "sharenfs")
 
 
 class ZFSVolumeTable(NetBoxTable):
     name = tables.Column(linkify=True)
-    pool = tables.Column(linkify=True)
-    parent = tables.Column(linkify=True)
-    tags = columns.TagColumn(url_name="plugins:netbox_zfs:zfsvolume_list")
+    pool: tables.Column = tables.Column(linkify=True)
+    parent: tables.Column = tables.Column(linkify=True)
+    tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_zfs:zfsvolume_list")
 
     class Meta(NetBoxTable.Meta):
         model = ZFSVolume
-        fields = (
+        fields: ClassVar[tuple[str, ...]] = (
             "pk",
             "id",
             "pool",
@@ -178,19 +200,19 @@ class ZFSVolumeTable(NetBoxTable):
             "created",
             "last_updated",
         )
-        default_columns = ("name", "pool", "volsize", "volblocksize", "compression")
+        default_columns: ClassVar[tuple[str, ...]] = ("name", "pool", "volsize", "volblocksize", "compression")
 
 
 class ZFSPoolHealthTable(NetBoxTable):
-    pool = tables.Column(linkify=True)
-    captured_at = tables.DateTimeColumn(linkify=True)
-    health = columns.ChoiceFieldColumn()
-    scrub_state = columns.ChoiceFieldColumn()
-    tags = columns.TagColumn(url_name="plugins:netbox_zfs:zfspoolhealth_list")
+    pool: tables.Column = tables.Column(linkify=True)
+    captured_at: tables.DateTimeColumn = tables.DateTimeColumn(linkify=True)
+    health: columns.ChoiceFieldColumn = columns.ChoiceFieldColumn()
+    scrub_state: columns.ChoiceFieldColumn = columns.ChoiceFieldColumn()
+    tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_zfs:zfspoolhealth_list")
 
     class Meta(NetBoxTable.Meta):
         model = ZFSPoolHealth
-        fields = (
+        fields: ClassVar[tuple[str, ...]] = (
             "pk",
             "id",
             "pool",
@@ -209,7 +231,7 @@ class ZFSPoolHealthTable(NetBoxTable):
             "created",
             "last_updated",
         )
-        default_columns = (
+        default_columns: ClassVar[tuple[str, ...]] = (
             "pool",
             "captured_at",
             "health",
@@ -223,15 +245,15 @@ class ZFSPoolHealthTable(NetBoxTable):
 
 
 class ZFSPoolHealthReadingTable(NetBoxTable):
-    pool = tables.Column(linkify=True)
-    captured_at = tables.DateTimeColumn(linkify=True)
-    health = columns.ChoiceFieldColumn()
-    scrub_state = columns.ChoiceFieldColumn()
-    tags = columns.TagColumn(url_name="plugins:netbox_zfs:zfspoolhealthreading_list")
+    pool: tables.Column = tables.Column(linkify=True)
+    captured_at: tables.DateTimeColumn = tables.DateTimeColumn(linkify=True)
+    health: columns.ChoiceFieldColumn = columns.ChoiceFieldColumn()
+    scrub_state: columns.ChoiceFieldColumn = columns.ChoiceFieldColumn()
+    tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_zfs:zfspoolhealthreading_list")
 
     class Meta(NetBoxTable.Meta):
         model = ZFSPoolHealthReading
-        fields = (
+        fields: ClassVar[tuple[str, ...]] = (
             "pk",
             "id",
             "pool",
@@ -250,7 +272,7 @@ class ZFSPoolHealthReadingTable(NetBoxTable):
             "created",
             "last_updated",
         )
-        default_columns = (
+        default_columns: ClassVar[tuple[str, ...]] = (
             "pool",
             "captured_at",
             "health",
@@ -264,14 +286,14 @@ class ZFSPoolHealthReadingTable(NetBoxTable):
 
 
 class ZFSVdevMemberHealthTable(NetBoxTable):
-    member = tables.Column(linkify=True)
-    captured_at = tables.DateTimeColumn(linkify=True)
-    state = columns.ChoiceFieldColumn()
-    tags = columns.TagColumn(url_name="plugins:netbox_zfs:zfsvdevmemberhealth_list")
+    member: tables.Column = tables.Column(linkify=True)
+    captured_at: tables.DateTimeColumn = tables.DateTimeColumn(linkify=True)
+    state: columns.ChoiceFieldColumn = columns.ChoiceFieldColumn()
+    tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_zfs:zfsvdevmemberhealth_list")
 
     class Meta(NetBoxTable.Meta):
         model = ZFSVdevMemberHealth
-        fields = (
+        fields: ClassVar[tuple[str, ...]] = (
             "pk",
             "id",
             "member",
@@ -285,18 +307,25 @@ class ZFSVdevMemberHealthTable(NetBoxTable):
             "created",
             "last_updated",
         )
-        default_columns = ("member", "captured_at", "state", "read_errors", "write_errors", "checksum_errors")
+        default_columns: ClassVar[tuple[str, ...]] = (
+            "member",
+            "captured_at",
+            "state",
+            "read_errors",
+            "write_errors",
+            "checksum_errors",
+        )
 
 
 class ZFSVdevMemberHealthReadingTable(NetBoxTable):
-    member = tables.Column(linkify=True)
-    captured_at = tables.DateTimeColumn(linkify=True)
-    state = columns.ChoiceFieldColumn()
-    tags = columns.TagColumn(url_name="plugins:netbox_zfs:zfsvdevmemberhealthreading_list")
+    member: tables.Column = tables.Column(linkify=True)
+    captured_at: tables.DateTimeColumn = tables.DateTimeColumn(linkify=True)
+    state: columns.ChoiceFieldColumn = columns.ChoiceFieldColumn()
+    tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_zfs:zfsvdevmemberhealthreading_list")
 
     class Meta(NetBoxTable.Meta):
         model = ZFSVdevMemberHealthReading
-        fields = (
+        fields: ClassVar[tuple[str, ...]] = (
             "pk",
             "id",
             "member",
@@ -310,4 +339,11 @@ class ZFSVdevMemberHealthReadingTable(NetBoxTable):
             "created",
             "last_updated",
         )
-        default_columns = ("member", "captured_at", "state", "read_errors", "write_errors", "checksum_errors")
+        default_columns: ClassVar[tuple[str, ...]] = (
+            "member",
+            "captured_at",
+            "state",
+            "read_errors",
+            "write_errors",
+            "checksum_errors",
+        )

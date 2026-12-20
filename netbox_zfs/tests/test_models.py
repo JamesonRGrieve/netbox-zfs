@@ -27,12 +27,12 @@ def _disk(iit: InventoryItemType, serial: str, sectors: int = 1_000_000) -> Disk
 
 
 class ZFSPoolModelTest(TestCase):
-    def test_create_str_url(self):
+    def test_create_str_url(self) -> None:
         p = ZFSPool.objects.create(name="tank")
         self.assertEqual(str(p), "tank")
         self.assertIn("/plugins/zfs/pools/", p.get_absolute_url())
 
-    def test_blank_guid_becomes_null_and_does_not_collide(self):
+    def test_blank_guid_becomes_null_and_does_not_collide(self) -> None:
         a = ZFSPool.objects.create(name="a", pool_guid="")
         b = ZFSPool.objects.create(name="b", pool_guid="")
         a.refresh_from_db()
@@ -40,7 +40,7 @@ class ZFSPoolModelTest(TestCase):
         self.assertIsNone(a.pool_guid)
         self.assertIsNone(b.pool_guid)
 
-    def test_guid_unique_when_set(self):
+    def test_guid_unique_when_set(self) -> None:
         ZFSPool.objects.create(name="a", pool_guid="GUID-1")
         with self.assertRaises(IntegrityError), transaction.atomic():
             ZFSPool.objects.create(name="b", pool_guid="GUID-1")
@@ -48,22 +48,22 @@ class ZFSPoolModelTest(TestCase):
 
 class ZFSVdevModelTest(TestCase):
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cls.pool = ZFSPool.objects.create(name="tank")
 
-    def test_create_str_url_color(self):
+    def test_create_str_url_color(self) -> None:
         v = ZFSVdev.objects.create(
             pool=self.pool, vdev_class=VdevClassChoices.DATA, redundancy=VdevRedundancyChoices.RAIDZ2
         )
         self.assertIn("/plugins/zfs/vdevs/", v.get_absolute_url())
         self.assertEqual(v.get_vdev_class_color(), "blue")
 
-    def test_unique_pool_class_index(self):
+    def test_unique_pool_class_index(self) -> None:
         ZFSVdev.objects.create(pool=self.pool, vdev_class=VdevClassChoices.DATA, index=0)
         with self.assertRaises(IntegrityError), transaction.atomic():
             ZFSVdev.objects.create(pool=self.pool, vdev_class=VdevClassChoices.DATA, index=0)
 
-    def test_mirrored_slog(self):
+    def test_mirrored_slog(self) -> None:
         """A SLOG can itself be a mirror — expressible because class and redundancy are separate."""
         v = ZFSVdev.objects.create(
             pool=self.pool, vdev_class=VdevClassChoices.LOG, redundancy=VdevRedundancyChoices.MIRROR
@@ -74,7 +74,7 @@ class ZFSVdevModelTest(TestCase):
 
 class ZFSVdevMemberModelTest(TestCase):
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cls.iit = _inv_type()
         cls.pool = ZFSPool.objects.create(name="tank")
         cls.vdev = ZFSVdev.objects.create(pool=cls.pool, vdev_class=VdevClassChoices.DATA, index=0)
@@ -84,13 +84,13 @@ class ZFSVdevMemberModelTest(TestCase):
             disk=disk, number=number, start_sector=start, end_sector=end, usage="zfs_member"
         )
 
-    def test_member_links_partition(self):
+    def test_member_links_partition(self) -> None:
         part = self._part(_disk(self.iit, "M-1"), 1, 2048, 4095)
         m = ZFSVdevMember.objects.create(vdev=self.vdev, partition=part)
         self.assertIn("/plugins/zfs/vdev-members/", m.get_absolute_url())
         self.assertEqual(m.partition, part)
 
-    def test_shared_spare_partition_across_vdevs(self):
+    def test_shared_spare_partition_across_vdevs(self) -> None:
         """A hot-spare partition shared across pools: the same partition backs members in several
         spare vdevs. Allowed (FK, not OneToOne)."""
         part = self._part(_disk(self.iit, "M-2"), 1, 2048, 4095)
@@ -102,19 +102,19 @@ class ZFSVdevMemberModelTest(TestCase):
         self.assertEqual(m_a.partition, m_b.partition)
         self.assertEqual(ZFSVdevMember.objects.filter(partition=part).count(), 2)
 
-    def test_partition_unique_within_vdev(self):
+    def test_partition_unique_within_vdev(self) -> None:
         part = self._part(_disk(self.iit, "M-2b"), 1, 2048, 4095)
         ZFSVdevMember.objects.create(vdev=self.vdev, partition=part)
         with self.assertRaises(IntegrityError), transaction.atomic():
             ZFSVdevMember.objects.create(vdev=self.vdev, partition=part)
 
-    def test_partition_protect(self):
+    def test_partition_protect(self) -> None:
         part = self._part(_disk(self.iit, "M-3"), 1, 2048, 4095)
         ZFSVdevMember.objects.create(vdev=self.vdev, partition=part)
         with self.assertRaises(ProtectedError), transaction.atomic():
             part.delete()
 
-    def test_dual_partition_drive(self):
+    def test_dual_partition_drive(self) -> None:
         """One physical drive: a live member partition in a data vdev AND a hot-spare partition in
         the pool's spare vdev."""
         disk = _disk(self.iit, "M-DUAL")
@@ -130,27 +130,27 @@ class ZFSVdevMemberModelTest(TestCase):
 
 class ZFSDatasetModelTest(TestCase):
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cls.pool = ZFSPool.objects.create(name="tank")
 
-    def test_create_str_url(self):
+    def test_create_str_url(self) -> None:
         d = ZFSDataset.objects.create(pool=self.pool, name="tank/db")
         self.assertEqual(str(d), "tank/db")
         self.assertIn("/plugins/zfs/datasets/", d.get_absolute_url())
 
-    def test_unique_pool_name(self):
+    def test_unique_pool_name(self) -> None:
         ZFSDataset.objects.create(pool=self.pool, name="tank/db")
         with self.assertRaises(IntegrityError), transaction.atomic():
             ZFSDataset.objects.create(pool=self.pool, name="tank/db")
 
-    def test_parent_cascade(self):
+    def test_parent_cascade(self) -> None:
         parent = ZFSDataset.objects.create(pool=self.pool, name="tank/db")
         child = ZFSDataset.objects.create(pool=self.pool, name="tank/db/pg", parent=parent)
         child_pk = child.pk
         parent.delete()
         self.assertFalse(ZFSDataset.objects.filter(pk=child_pk).exists())
 
-    def test_full_property_surface_round_trip(self):
+    def test_full_property_surface_round_trip(self) -> None:
         """Every promoted settable property persists as its own column."""
         d = ZFSDataset.objects.create(
             pool=self.pool,
@@ -209,7 +209,7 @@ class ZFSDatasetModelTest(TestCase):
         self.assertEqual(d.special_small_blocks, "32K")
         self.assertEqual(d.pbkdf2iters, 350000)
 
-    def test_blank_means_inherited_or_default(self):
+    def test_blank_means_inherited_or_default(self) -> None:
         """An unset property is stored blank/NULL, not a guessed value."""
         d = ZFSDataset.objects.create(pool=self.pool, name="tank/bare")
         self.assertEqual(d.compression, "")
@@ -220,24 +220,24 @@ class ZFSDatasetInheritanceTest(TestCase):
     """`effective()` resolves the runtime value from the dataset hierarchy."""
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cls.pool = ZFSPool.objects.create(name="tank")
         cls.root = ZFSDataset.objects.create(pool=cls.pool, name="tank", compression="zstd", atime="off", quota="100G")
         cls.mid = ZFSDataset.objects.create(pool=cls.pool, name="tank/db", parent=cls.root)
         cls.leaf = ZFSDataset.objects.create(pool=cls.pool, name="tank/db/pg", parent=cls.mid, compression="lz4")
 
-    def test_local_value_wins(self):
+    def test_local_value_wins(self) -> None:
         self.assertEqual(self.leaf.effective("compression"), "lz4")
 
-    def test_inherited_from_nearest_ancestor(self):
+    def test_inherited_from_nearest_ancestor(self) -> None:
         # mid sets nothing; both mid and leaf inherit atime=off from root.
         self.assertEqual(self.mid.effective("atime"), "off")
         self.assertEqual(self.leaf.effective("atime"), "off")
 
-    def test_unset_chain_returns_none_for_default(self):
+    def test_unset_chain_returns_none_for_default(self) -> None:
         self.assertIsNone(self.leaf.effective("checksum"))
 
-    def test_non_inheritable_is_local_only(self):
+    def test_non_inheritable_is_local_only(self) -> None:
         # quota does not inherit: set on root, but a child must not borrow it.
         self.assertEqual(self.root.effective("quota"), "100G")
         self.assertIsNone(self.mid.effective("quota"))
@@ -245,21 +245,21 @@ class ZFSDatasetInheritanceTest(TestCase):
 
 class ZFSVolumeModelTest(TestCase):
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cls.pool = ZFSPool.objects.create(name="tank")
 
-    def test_create_with_volsize(self):
+    def test_create_with_volsize(self) -> None:
         v = ZFSVolume.objects.create(pool=self.pool, name="tank/vm/disk0", volsize="10G", volblocksize="16K")
         self.assertEqual(str(v), "tank/vm/disk0")
         self.assertIn("/plugins/zfs/volumes/", v.get_absolute_url())
         self.assertEqual(v.volsize, "10G")
 
-    def test_unique_pool_name(self):
+    def test_unique_pool_name(self) -> None:
         ZFSVolume.objects.create(pool=self.pool, name="tank/vm/disk0", volsize="10G")
         with self.assertRaises(IntegrityError), transaction.atomic():
             ZFSVolume.objects.create(pool=self.pool, name="tank/vm/disk0", volsize="20G")
 
-    def test_full_property_surface_round_trip(self):
+    def test_full_property_surface_round_trip(self) -> None:
         v = ZFSVolume.objects.create(
             pool=self.pool,
             name="tank/vm/disk1",

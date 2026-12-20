@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, ClassVar
 
 import django_filters
 from dcim.models import Device
@@ -28,60 +28,60 @@ if TYPE_CHECKING:
 
 class ZFSPoolFilterSet(NetBoxModelFilterSet):
     # Explicit FK filter: django-filter does NOT derive `<fk>_id` from a bare FK in Meta.fields.
-    host_id = django_filters.ModelMultipleChoiceFilter(
+    host_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="host", queryset=Device.objects.all(), label="Host (ID)"
     )
 
     class Meta:
         model = ZFSPool
-        fields = ("id", "name", "pool_guid", "ashift", "autotrim", "autoexpand")
+        fields: ClassVar[tuple[str, ...]] = ("id", "name", "pool_guid", "ashift", "autotrim", "autoexpand")
 
     def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(name__icontains=value) | Q(pool_guid__icontains=value) | Q(comment__icontains=value))
 
 
 class ZFSVdevFilterSet(NetBoxModelFilterSet):
-    pool_id = django_filters.ModelMultipleChoiceFilter(
+    pool_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="pool", queryset=ZFSPool.objects.all(), label="Pool (ID)"
     )
-    vdev_class = django_filters.MultipleChoiceFilter(choices=VdevClassChoices)
-    redundancy = django_filters.MultipleChoiceFilter(choices=VdevRedundancyChoices)
+    vdev_class: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(choices=VdevClassChoices)
+    redundancy: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(choices=VdevRedundancyChoices)
 
     class Meta:
         model = ZFSVdev
-        fields = ("id", "index")
+        fields: ClassVar[tuple[str, ...]] = ("id", "index")
 
     def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(pool__name__icontains=value))
 
 
 class ZFSVdevMemberFilterSet(NetBoxModelFilterSet):
-    vdev_id = django_filters.ModelMultipleChoiceFilter(
+    vdev_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="vdev", queryset=ZFSVdev.objects.all(), label="Vdev (ID)"
     )
-    partition_id = django_filters.ModelMultipleChoiceFilter(
+    partition_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="partition", queryset=Partition.objects.all(), label="Partition (ID)"
     )
 
     class Meta:
         model = ZFSVdevMember
-        fields = ("id", "device_link_type", "whole_disk")
+        fields: ClassVar[tuple[str, ...]] = ("id", "device_link_type", "whole_disk")
 
     def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(vdev__pool__name__icontains=value) | Q(partition__name__icontains=value))
 
 
 class ZFSDatasetFilterSet(NetBoxModelFilterSet):
-    pool_id = django_filters.ModelMultipleChoiceFilter(
+    pool_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="pool", queryset=ZFSPool.objects.all(), label="Pool (ID)"
     )
-    parent_id = django_filters.ModelMultipleChoiceFilter(
+    parent_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="parent", queryset=ZFSDataset.objects.all(), label="Parent (ID)"
     )
 
     class Meta:
         model = ZFSDataset
-        fields = (
+        fields: ClassVar[tuple[str, ...]] = (
             "id",
             "name",
             "recordsize",
@@ -111,16 +111,16 @@ class ZFSDatasetFilterSet(NetBoxModelFilterSet):
 
 
 class ZFSVolumeFilterSet(NetBoxModelFilterSet):
-    pool_id = django_filters.ModelMultipleChoiceFilter(
+    pool_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="pool", queryset=ZFSPool.objects.all(), label="Pool (ID)"
     )
-    parent_id = django_filters.ModelMultipleChoiceFilter(
+    parent_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="parent", queryset=ZFSDataset.objects.all(), label="Parent (ID)"
     )
 
     class Meta:
         model = ZFSVolume
-        fields = (
+        fields: ClassVar[tuple[str, ...]] = (
             "id",
             "name",
             "volsize",
@@ -143,15 +143,15 @@ class ZFSVolumeFilterSet(NetBoxModelFilterSet):
 
 
 class ZFSPoolHealthFilterSet(NetBoxModelFilterSet):
-    pool_id = django_filters.ModelMultipleChoiceFilter(
+    pool_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="pool", queryset=ZFSPool.objects.all(), label="Pool (ID)"
     )
-    health = django_filters.MultipleChoiceFilter(choices=ZFSHealthChoices)
-    scrub_state = django_filters.MultipleChoiceFilter(choices=ZFSScanStateChoices)
+    health: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(choices=ZFSHealthChoices)
+    scrub_state: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(choices=ZFSScanStateChoices)
 
     class Meta:
         model = ZFSPoolHealth
-        fields = (
+        fields: ClassVar[tuple[str, ...]] = (
             "id",
             "captured_at",
             "capacity_percent",
@@ -166,15 +166,15 @@ class ZFSPoolHealthFilterSet(NetBoxModelFilterSet):
 
 
 class ZFSPoolHealthReadingFilterSet(NetBoxModelFilterSet):
-    pool_id = django_filters.ModelMultipleChoiceFilter(
+    pool_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="pool", queryset=ZFSPool.objects.all(), label="Pool (ID)"
     )
-    health = django_filters.MultipleChoiceFilter(choices=ZFSHealthChoices)
-    scrub_state = django_filters.MultipleChoiceFilter(choices=ZFSScanStateChoices)
+    health: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(choices=ZFSHealthChoices)
+    scrub_state: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(choices=ZFSScanStateChoices)
 
     class Meta:
         model = ZFSPoolHealthReading
-        fields = (
+        fields: ClassVar[tuple[str, ...]] = (
             "id",
             "captured_at",
             "capacity_percent",
@@ -189,17 +189,24 @@ class ZFSPoolHealthReadingFilterSet(NetBoxModelFilterSet):
 
 
 class ZFSVdevMemberHealthFilterSet(NetBoxModelFilterSet):
-    member_id = django_filters.ModelMultipleChoiceFilter(
+    member_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="member", queryset=ZFSVdevMember.objects.all(), label="Vdev member (ID)"
     )
-    pool_id = django_filters.ModelMultipleChoiceFilter(
+    pool_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="member__vdev__pool", queryset=ZFSPool.objects.all(), label="Pool (ID)"
     )
-    state = django_filters.MultipleChoiceFilter(choices=ZFSHealthChoices)
+    state: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(choices=ZFSHealthChoices)
 
     class Meta:
         model = ZFSVdevMemberHealth
-        fields = ("id", "captured_at", "read_errors", "write_errors", "checksum_errors", "slow_ios")
+        fields: ClassVar[tuple[str, ...]] = (
+            "id",
+            "captured_at",
+            "read_errors",
+            "write_errors",
+            "checksum_errors",
+            "slow_ios",
+        )
 
     def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(
@@ -208,17 +215,24 @@ class ZFSVdevMemberHealthFilterSet(NetBoxModelFilterSet):
 
 
 class ZFSVdevMemberHealthReadingFilterSet(NetBoxModelFilterSet):
-    member_id = django_filters.ModelMultipleChoiceFilter(
+    member_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="member", queryset=ZFSVdevMember.objects.all(), label="Vdev member (ID)"
     )
-    pool_id = django_filters.ModelMultipleChoiceFilter(
+    pool_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="member__vdev__pool", queryset=ZFSPool.objects.all(), label="Pool (ID)"
     )
-    state = django_filters.MultipleChoiceFilter(choices=ZFSHealthChoices)
+    state: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(choices=ZFSHealthChoices)
 
     class Meta:
         model = ZFSVdevMemberHealthReading
-        fields = ("id", "captured_at", "read_errors", "write_errors", "checksum_errors", "slow_ios")
+        fields: ClassVar[tuple[str, ...]] = (
+            "id",
+            "captured_at",
+            "read_errors",
+            "write_errors",
+            "checksum_errors",
+            "slow_ios",
+        )
 
     def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(
