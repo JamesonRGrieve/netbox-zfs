@@ -96,9 +96,9 @@ class Command(BaseCommand):
                 continue
 
             disk, _ = Disk.objects.get_or_create(asset=asset, defaults={"total_sectors": _total_sectors(cf)})
-            partition = disk.partitions.filter(usage="zfs_member").first()
+            partition = Partition.objects.filter(disk=disk, usage="zfs_member").first()
             if partition is None:
-                if disk.partitions.exists():
+                if Partition.objects.filter(disk=disk).exists():
                     self.stderr.write(f"WARN {asset}: disk already partitioned; skipping member synthesis.")
                     warned += 1
                     continue

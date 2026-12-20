@@ -194,7 +194,7 @@ class ApplyTest(TestCase):
 
 
 def merged(*parts: dict[str, list[dict[str, Any]]]) -> dict[str, list[dict[str, Any]]]:
-    out = {q: [] for q in sync.QUERIES}
+    out: dict[str, list[dict[str, Any]]] = {q: [] for q in sync.QUERIES}
     for part in parts:
         for q, samples in part.items():
             out[q] += samples

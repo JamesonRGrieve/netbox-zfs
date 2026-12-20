@@ -100,7 +100,7 @@ class ZFSVdevMemberModelTest(TestCase):
         m_a = ZFSVdevMember.objects.create(vdev=spare_a, partition=part)
         m_b = ZFSVdevMember.objects.create(vdev=spare_b, partition=part)
         self.assertEqual(m_a.partition, m_b.partition)
-        self.assertEqual(part.zfs_members.count(), 2)
+        self.assertEqual(ZFSVdevMember.objects.filter(partition=part).count(), 2)
 
     def test_partition_unique_within_vdev(self):
         part = self._part(_disk(self.iit, "M-2b"), 1, 2048, 4095)

@@ -419,7 +419,7 @@ class PoolHealthMetrics(_HealthBase):
         "scrub_errors",
     )
 
-    class Meta:
+    class Meta(_HealthBase.Meta):
         abstract = True
 
     def get_health_color(self):
@@ -435,7 +435,7 @@ class MemberHealthMetrics(_HealthBase):
 
     METRIC_FIELDS = ("state", "read_errors", "write_errors", "checksum_errors", "slow_ios")
 
-    class Meta:
+    class Meta(_HealthBase.Meta):
         abstract = True
 
     def get_state_color(self):
@@ -445,10 +445,11 @@ class MemberHealthMetrics(_HealthBase):
 class ZFSPoolHealth(PoolHealthMetrics):
     """A pool's latest observed health."""
 
+    pool_id: int
     pool = models.OneToOneField(ZFSPool, on_delete=models.CASCADE, related_name="health")
     captured_at = models.DateTimeField(null=True, blank=True, help_text="When `zpool status` was read.")
 
-    class Meta:
+    class Meta(PoolHealthMetrics.Meta):
         ordering: ClassVar[list[str]] = ["pool"]
         verbose_name = "ZFS Pool Health"
         verbose_name_plural = "ZFS Pool Health"
@@ -477,7 +478,7 @@ class ZFSPoolHealthReading(PoolHealthMetrics):
     pool = models.ForeignKey(ZFSPool, on_delete=models.CASCADE, related_name="health_readings")
     captured_at = models.DateTimeField()
 
-    class Meta:
+    class Meta(PoolHealthMetrics.Meta):
         ordering: ClassVar[list[str]] = ["pool", "-captured_at"]
         verbose_name = "ZFS Pool Health Reading"
         constraints = (
@@ -494,10 +495,11 @@ class ZFSPoolHealthReading(PoolHealthMetrics):
 class ZFSVdevMemberHealth(MemberHealthMetrics):
     """A vdev member's latest observed state and error counters."""
 
+    member_id: int
     member = models.OneToOneField(ZFSVdevMember, on_delete=models.CASCADE, related_name="health")
     captured_at = models.DateTimeField(null=True, blank=True, help_text="When `zpool status` was read.")
 
-    class Meta:
+    class Meta(MemberHealthMetrics.Meta):
         ordering: ClassVar[list[str]] = ["member"]
         verbose_name = "ZFS Vdev Member Health"
         verbose_name_plural = "ZFS Vdev Member Health"
@@ -526,7 +528,7 @@ class ZFSVdevMemberHealthReading(MemberHealthMetrics):
     member = models.ForeignKey(ZFSVdevMember, on_delete=models.CASCADE, related_name="health_readings")
     captured_at = models.DateTimeField()
 
-    class Meta:
+    class Meta(MemberHealthMetrics.Meta):
         ordering: ClassVar[list[str]] = ["member", "-captured_at"]
         verbose_name = "ZFS Vdev Member Health Reading"
         constraints = (
