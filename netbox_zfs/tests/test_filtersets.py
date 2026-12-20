@@ -18,7 +18,7 @@ from netbox_zfs.filtersets import (
 from netbox_zfs.models import ZFSDataset, ZFSPool, ZFSVdev, ZFSVdevMember, ZFSVolume
 
 
-def _inv_type():
+def _inv_type() -> InventoryItemType:
     mfr = Manufacturer.objects.create(name="ACME", slug="acme")
     return InventoryItemType.objects.create(manufacturer=mfr, model="DM1", slug="dm1")
 

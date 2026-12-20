@@ -388,7 +388,7 @@ class _HealthBase(NetBoxModel):
     class Meta:
         abstract = True
 
-    def metrics(self):
+    def metrics(self) -> dict[str, Any]:
         return {f: getattr(self, f) for f in self.METRIC_FIELDS}
 
 

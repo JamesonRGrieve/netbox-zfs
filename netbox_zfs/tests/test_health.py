@@ -3,13 +3,15 @@
 mocks). The end-to-end case talks to a real OpenObserve: set NETBOX_ZFS_TEST_OPENOBSERVE_URL,
 _USERNAME and _PASSWORD to a throwaway instance (the suite ingests its own series there)."""
 
+from __future__ import annotations
+
 import json
 import os
 import time
 import unittest
 from base64 import b64encode
 from datetime import datetime, timezone
-from typing import Any, ClassVar
+from typing import TYPE_CHECKING, Any, ClassVar
 from urllib.request import Request, urlopen
 
 from core.choices import JobStatusChoices
@@ -31,7 +33,10 @@ from netbox_zfs.models import (
     ZFSVdevMemberHealth,
     ZFSVdevMemberHealthReading,
 )
-from netbox_zfs.tests.test_api import _CRUD
+from netbox_zfs.tests.test_api import CRUD
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 T1 = datetime(2026, 11, 1, 20, 30, tzinfo=timezone.utc)
 T2 = datetime(2026, 11, 2, 20, 30, tzinfo=timezone.utc)
@@ -39,7 +44,7 @@ GUID = "17957810016130979044"
 
 
 def topology(
-    serials: tuple[str, ...] = ("SER-1", "SER-2"), guid: str = GUID, name: str = "pool_3tb"
+    serials: Sequence[str] = ("SER-1", "SER-2"), guid: str = GUID, name: str = "pool_3tb"
 ) -> tuple[ZFSPool, list[ZFSVdevMember]]:
     """A pool with one raidz vdev whose members are partition 1 of one drive per serial."""
     mfr = Manufacturer.objects.get_or_create(name="ACME", slug="acme")[0]
@@ -205,7 +210,7 @@ class ConfigTest(TestCase):
         self.assertEqual(sync.OpenObserveConfig.from_env(env), sync.OpenObserveConfig("http://o2", "default", "u", "p"))
 
 
-class PoolHealthReadingAPITest(*_CRUD):
+class PoolHealthReadingAPITest(*CRUD):
     model = ZFSPoolHealthReading
     brief_fields: ClassVar[Any] = ["captured_at", "display", "health", "id", "pool", "url"]
     bulk_update_data: ClassVar[Any] = {"health": "DEGRADED"}
@@ -231,7 +236,7 @@ class PoolHealthReadingAPITest(*_CRUD):
         ]
 
 
-class MemberHealthAPITest(*_CRUD):
+class MemberHealthAPITest(*CRUD):
     model = ZFSVdevMemberHealth
     brief_fields: ClassVar[Any] = ["captured_at", "display", "id", "member", "state", "url"]
     bulk_update_data: ClassVar[Any] = {"state": "FAULTED"}

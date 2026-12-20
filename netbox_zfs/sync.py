@@ -143,7 +143,7 @@ def _write(
     owner_field: str,
     owner: ZFSPool | ZFSVdevMember,
     values: dict[str, Any],
-    captured_at: datetime,
+    captured_at: datetime | None,
 ) -> None:
     health = model.objects.filter(**{owner_field: owner}).first() or model(**{owner_field: owner})
     for name, value in values.items():

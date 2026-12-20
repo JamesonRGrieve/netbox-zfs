@@ -19,7 +19,7 @@ class _PluginAPI:
     view_namespace = "plugins-api:netbox_zfs"
 
 
-_CRUD = (
+CRUD = (
     _PluginAPI,
     APIViewTestCases.GetObjectViewTestCase,
     APIViewTestCases.ListObjectsViewTestCase,
@@ -29,7 +29,7 @@ _CRUD = (
 )
 
 
-class ZFSPoolAPITest(*_CRUD):
+class ZFSPoolAPITest(*CRUD):
     model = ZFSPool
     brief_fields: ClassVar[Any] = ["display", "id", "name", "pool_guid", "url"]
     bulk_update_data: ClassVar[Any] = {"comment": "bulk"}
@@ -44,7 +44,7 @@ class ZFSPoolAPITest(*_CRUD):
         ]
 
 
-class ZFSVdevAPITest(*_CRUD):
+class ZFSVdevAPITest(*CRUD):
     model = ZFSVdev
     brief_fields: ClassVar[Any] = ["display", "id", "pool", "redundancy", "url", "vdev_class"]
     bulk_update_data: ClassVar[Any] = {"redundancy": "mirror"}
@@ -66,7 +66,7 @@ class ZFSVdevAPITest(*_CRUD):
         ]
 
 
-class ZFSVdevMemberAPITest(*_CRUD):
+class ZFSVdevMemberAPITest(*CRUD):
     model = ZFSVdevMember
     brief_fields: ClassVar[Any] = ["display", "id", "partition", "url", "vdev"]
     bulk_update_data: ClassVar[Any] = {"whole_disk": True}
@@ -103,7 +103,7 @@ class ZFSVdevMemberAPITest(*_CRUD):
         ]
 
 
-class ZFSDatasetAPITest(*_CRUD):
+class ZFSDatasetAPITest(*CRUD):
     model = ZFSDataset
     brief_fields: ClassVar[Any] = ["display", "id", "name", "url"]
     bulk_update_data: ClassVar[Any] = {"compression": "lz4"}
@@ -137,7 +137,7 @@ class ZFSDatasetAPITest(*_CRUD):
         ]
 
 
-class ZFSVolumeAPITest(*_CRUD):
+class ZFSVolumeAPITest(*CRUD):
     model = ZFSVolume
     brief_fields: ClassVar[Any] = ["display", "id", "name", "url", "volsize"]
     bulk_update_data: ClassVar[Any] = {"compression": "zstd"}
