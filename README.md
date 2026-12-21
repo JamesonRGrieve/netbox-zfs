@@ -45,7 +45,7 @@ All models inherit `NetBoxModel` (custom fields, tags, change logging, GraphQL, 
 
 ## Migrating from the legacy custom fields
 
-The prod-lab previously stored ZFS membership in `netbox_inventory.Asset` custom fields
+An installation may already store ZFS membership in `netbox_inventory.Asset` custom fields
 (`zpool`, `vdev`, `vdev_role`). A management command backfills first-class objects from those:
 
 ```bash
