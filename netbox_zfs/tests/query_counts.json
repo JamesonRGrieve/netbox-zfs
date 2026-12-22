@@ -1,0 +1,11 @@
+{
+  "zfsdataset:api_list_objects": 13,
+  "zfspool:api_list_objects": 12,
+  "zfspoolhealth:list_objects_with_permission": 17,
+  "zfspoolhealthreading:api_list_objects": 13,
+  "zfsvdev:api_list_objects": 13,
+  "zfsvdevmember:api_list_objects": 18,
+  "zfsvdevmemberhealth:api_list_objects": 20,
+  "zfsvdevmemberhealthreading:list_objects_with_permission": 23,
+  "zfsvolume:api_list_objects": 13
+}
