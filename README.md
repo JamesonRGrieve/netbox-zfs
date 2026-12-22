@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 # netbox-zfs
 
-A NetBox 4.6 plugin: a **native source of truth for ZFS pools, vdevs, datasets, and zvols**.
+A NetBox 4.6 and 4.7 plugin: a **native source of truth for ZFS pools, vdevs, datasets, and zvols**.
 
 It sits on top of **`netbox-fs`** (disks/partitions/filesystems), which in turn sits on
 **`netbox-inventory`** (the physical `Asset`). The dependency stack:
