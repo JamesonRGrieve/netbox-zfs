@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from netbox.plugins import PluginMenu, PluginMenuButton, PluginMenuItem
 
+from .menuperms import guarded
+
 _pools = PluginMenuItem(
     link="plugins:netbox_zfs:zfspool_list",
     link_text="Pools",
@@ -45,3 +47,4 @@ menu: PluginMenu = PluginMenu(
     ),
     icon_class="mdi mdi-database",
 )
+menu = guarded(menu)
