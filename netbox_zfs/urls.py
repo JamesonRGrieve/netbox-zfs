@@ -3,6 +3,7 @@ from django.urls import URLPattern, path
 from netbox.views.generic import ObjectChangeLogView, ObjectJournalView
 
 from . import models, views
+from .bulk import bulk_for_lists
 
 urlpatterns: list[URLPattern] = [
     # Pools
@@ -215,3 +216,4 @@ urlpatterns: list[URLPattern] = [
         kwargs={"model": models.ZFSVdevMemberHealthReading},
     ),
 ]
+urlpatterns += bulk_for_lists(urlpatterns)
