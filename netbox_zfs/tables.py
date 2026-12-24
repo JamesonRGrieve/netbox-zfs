@@ -66,7 +66,7 @@ class ZFSVdevTable(NetBoxTable):
             "created",
             "last_updated",
         )
-        default_columns: Sequence[str] = ("pool", "vdev_class", "redundancy", "index")
+        default_columns: Sequence[str] = ("id", "pool", "vdev_class", "redundancy", "index")
 
 
 class ZFSVdevMemberTable(NetBoxTable):
@@ -87,7 +87,7 @@ class ZFSVdevMemberTable(NetBoxTable):
             "created",
             "last_updated",
         )
-        default_columns: Sequence[str] = ("vdev", "partition", "device_link_type", "whole_disk")
+        default_columns: Sequence[str] = ("id", "vdev", "partition", "device_link_type", "whole_disk")
 
 
 class ZFSDatasetTable(NetBoxTable):
